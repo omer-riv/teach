@@ -12,8 +12,8 @@ Part 1 · First wins
 1. The Italian setup (White): e4, Nf3, Bc4, then c3/d3/O-O; d3 first vs Nf6  ← lesson 0001
 2. Don't get mated early (Black): g6 then Nf6; Nc6 first vs 2.Qh5  ← lesson 0002
 3. Punish the early queen (Black): …Nd4 vs Qf3/Qb3, Nxc2+ fork, Bxf7+ Ke7, no jump vs Ne2  ← lesson 0003
+4. Traps as White: 3…d6 → Nc3 (Légal), 3…Nd4 → Nxd4 (Shilling)  ← lesson 0004
 Coming up
-4. Traps your friends fall into as White (Legal's mate etc.; check each with the engine)
 5. When Black skips e5
 6. After move 6: simple middle-game plan
 7. Pins and forks
@@ -24,3 +24,4 @@ Coming up
 - 2026-11-26: Lesson 1 done: quiz 4/5 (which one missed unknown), trainer easy with no slips. No real games yet. Published lesson 0002 (Scholar's mate defence, first lesson as Black). Ask how it went and whether real games happened.
 - 2026-11-27: Finished lesson 2 (score not yet reported). Asked for more board pictures: added diagrams to lessons 1–2 and references, spelled-out moves, and a notation reference page with a square-finding drill.
 - 2026-11-28: Lesson 2 'went okay'; Scholar's mate was the most interesting part. Published lesson 0003 (punish the early queen). Still no report of real games.
+- 2026-11-29: Lesson 3: quiz 6/6, drill mostly fine. Has played real games: 'mixed' (details not given; ask). Chose traps as White next; published lesson 0004.

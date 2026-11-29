@@ -36,6 +36,7 @@
 //       </li>
 //     </ul>
 //   </div>
+//   data-miss on the widget replaces the default message for a wrong move.
 //   Moves alternate White, Black. "a/b" lists moves that are all accepted (with matching
 //   "Nc6/d6" in data-san). The board is shown from the learner's side.
 //   Stats are saved in localStorage under "<subject>:drill:<id>".
@@ -438,7 +439,7 @@
             if (index < 0) {
                 misses += 1; mistakes += 1;
                 let msg = line.notes[`trap:${uci}@${ply + 1}`] || line.notes[`trap:${uci}`]
-                    || "Not that one. What is your opponent threatening?";
+                    || drill.dataset.miss || "Not that one. What is your opponent threatening?";
                 if (misses >= 2) { hint = options[0].slice(0, 2); msg += " The highlighted piece moves next."; }
                 feedback.className = "trainer-feedback wrong";
                 feedback.innerHTML = msg;
