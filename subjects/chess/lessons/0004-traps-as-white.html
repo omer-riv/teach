@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4 · Traps as White</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body data-subject="chess">
+<main>
+
+<p class="eyebrow"><a href="../index.html">Chess Openings</a> · Lesson 4 · ~12 min</p>
+<h1>Traps as White</h1>
+<p class="lede">Two famous traps from your Italian: one you spring on your friend, and one you must not fall into.</p>
+
+<p class="mission"><strong>Why this now.</strong> You can stop and punish an early queen as Black. Back to White: friends often answer your Italian with moves that look natural but set up a trap, or walk into one. Knowing both kinds wins games before move 10.</p>
+
+<h2>Warm-up: from last time</h2>
+<div class="quiz widget" data-quiz-id="0004-warmup">
+    <fieldset class="q" data-answer="1">
+        <legend>You're Black. White's queen went to b3. Your move?</legend>
+        <figure class="diagram" data-flip data-moves="e2e4 e7e5 f1c4 b8c6 d1h5 g7g6 h5f3 g8f6 f3b3"></figure>
+        <div class="options"><button>Bg7</button><button>Nd4</button><button>d6</button><button>Nxe4</button></div>
+        <p class="why" hidden>Nd4 attacks the queen and eyes c2, where Nxc2+ would fork king and rook.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="3">
+        <legend>You're White in the Italian. A black knight lands on f6 and attacks e4. Your move?</legend>
+        <div class="options"><button>c3</button><button>O-O</button><button>Nc3</button><button>d3</button></div>
+        <p class="why" hidden>d3 defends e4. (Nc3 defends it too, but d3 is the setup's move.)</p>
+    </fieldset>
+    <p class="score" aria-live="polite"></p>
+</div>
+
+<h2>Two kinds of trap</h2>
+<p>A <strong>trap</strong> is a position where the natural-looking move loses. The good ones cost you nothing if your friend doesn't fall in. Both traps here start after <code>1. e4 e5 2. Nf3 Nc6 3. Bc4</code>, depending on Black's third move.</p>
+
+<h2>Trap 1, to spring: Légal's mate</h2>
+<p>A classic trap<sup><a href="#s1">1</a></sup>. It starts when Black plays the quiet <strong>3… d6</strong>. That's your signal to change one move of your setup: play <strong>4. Nc3</strong> instead of c3. You'll need that knight.</p>
+<p>Then Black often plays <strong>…Bg4</strong>. That's a <strong>pin</strong>: your knight on f3 can't move without exposing your queen behind it. Ask the bishop a question with <strong>h3</strong>. If it keeps the pin with <strong>…Bh5?</strong>, the trap is ready.</p>
+
+<div class="walk widget" data-intro="Légal's mate, move by move. Tap Next.">
+    <ol class="walk-notes">
+        <li data-move="e2e4" data-san="1. e4">As always.</li>
+        <li data-move="e7e5" data-san="1… e5">Black takes the centre.</li>
+        <li data-move="g1f3" data-san="2. Nf3" data-arrows="f3e5">Knight out, hitting e5.</li>
+        <li data-move="b8c6" data-san="2… Nc6">Defends e5.</li>
+        <li data-move="f1c4" data-san="3. Bc4" data-arrows="c4f7" data-rings="f7">The Italian. Aim at f7.</li>
+        <li data-move="d7d6" data-san="3… d6">A quiet move. Your signal.</li>
+        <li data-move="b1c3" data-san="4. Nc3">Instead of c3: this knight will give the mate.</li>
+        <li data-move="c8g4" data-san="4… Bg4" data-arrows="g4d1" data-rings="f3">The pin: if the knight on f3 moves, the bishop takes your queen.</li>
+        <li data-move="h2h3" data-san="5. h3" data-arrows="h3g4">Ask the bishop: take, or retreat?</li>
+        <li data-move="g4h5" data-san="5… Bh5?" data-arrows="h5d1">It keeps the pin. Now the trap is on.</li>
+        <li data-move="f3e5" data-san="6. Nxe5!" data-arrows="h5d1" data-rings="d1">The knight takes e5 anyway, leaving your queen to be taken.</li>
+        <li data-move="h5d1" data-san="6… Bxd1??">Black grabs the queen. Now it's mate in two.</li>
+        <li data-move="c4f7" data-san="7. Bxf7+" data-arrows="e5f7" data-rings="e8">Check. The bishop is protected by the knight on e5, and the king has one square: e7.</li>
+        <li data-move="e8e7" data-san="7… Ke7">Forced.</li>
+        <li data-move="c3d5" data-san="8. Nd5#" data-arrows="d5e7" data-rings="e7">Checkmate with three minor pieces. Every square around the king is covered<sup><a href="#s1">1</a></sup>.</li>
+    </ol>
+</div>
+
+<h3>If Black doesn't take the queen</h3>
+<p>Then you're still winning. After <code>6. Nxe5</code>, Black's best is to take your knight, but your queen takes their bishop back on h5, and you come out at least a pawn up<sup><a href="#s1">1</a>,<a href="#s3">3</a></sup>:</p>
+<ul>
+    <li><code>6… dxe5 7. Qxh5</code>: you've won a pawn.</li>
+    <li><code>6… Nxe5 7. Qxh5 Nxc4</code>, and now a fork: <strong>8. Qb5+!</strong> checks the king <em>and</em> hits the knight. After <code>8… c6 9. Qxc4</code> you've got your bishop back and you're a pawn up. The engine says 8. Qb5+ is the only good move<sup><a href="#s3">3</a></sup>.</li>
+</ul>
+<figure class="diagram" data-moves="e2e4 e7e5 g1f3 b8c6 f1c4 d7d6 b1c3 c8g4 h2h3 g4h5 f3e5 c6e5 d1h5 e5c4 h5b5" data-arrows="b5e8 b5c4" data-rings="e8 c4">
+    <figcaption><strong>8. Qb5+</strong>: check, and the knight on c4 is attacked. A fork, like Nxc2+ in lesson 3.</figcaption>
+</figure>
+
+<h3>When the trap isn't on</h3>
+<p>If Black answers h3 with <code>5… Bxf3</code>, just take back with the queen, <code>6. Qxf3</code>, and carry on castling. You've got the two bishops and a nice position<sup><a href="#s3">3</a></sup>. Never play Nxe5 unless the bishop went to h5.</p>
+<p class="aside">Wikipedia notes masters would not normally fall for this, but it still happens at lower levels<sup><a href="#s1">1</a></sup>. That means your friends.</p>
+
+<h2>Trap 2, to dodge: the Blackburne Shilling</h2>
+<p>Sometimes Black answers 3. Bc4 with a strange knight jump, <strong>3… Nd4</strong>. It looks like a blunder: your knight can just take e5. Don't. That's the trap<sup><a href="#s2">2</a></sup>.</p>
+<div class="walk widget" data-intro="What happens if you grab the pawn. Tap Next.">
+    <ol class="walk-notes">
+        <li data-move="e2e4" data-san="1. e4">The usual.</li>
+        <li data-move="e7e5" data-san="1… e5"></li>
+        <li data-move="g1f3" data-san="2. Nf3"></li>
+        <li data-move="b8c6" data-san="2… Nc6"></li>
+        <li data-move="f1c4" data-san="3. Bc4">The Italian.</li>
+        <li data-move="c6d4" data-san="3… Nd4" data-arrows="d4f3">The bait. It leaves e5 undefended.</li>
+        <li data-move="f3e5" data-san="4. Nxe5?" data-arrows="e5f7" data-rings="f7">Grabs the pawn and attacks f7. Looks great.</li>
+        <li data-move="d8g5" data-san="4… Qg5!" data-arrows="g5e5 g5g2" data-rings="e5 g2">The queen attacks your knight <em>and</em> g2. Already Black is better<sup><a href="#s3">3</a></sup>.</li>
+        <li data-move="e5f7" data-san="5. Nxf7??" data-arrows="f7h8 f7g5">Forks queen and rook… but it's too slow.</li>
+        <li data-move="g5g2" data-san="5… Qxg2" data-arrows="g2h1" data-rings="h1">Attacks your rook.</li>
+        <li data-move="h1f1" data-san="6. Rf1">The rook escapes.</li>
+        <li data-move="g2e4" data-san="6… Qxe4+" data-arrows="e4e1">Check.</li>
+        <li data-move="c4e2" data-san="7. Be2">The only block.</li>
+        <li data-move="d4f3" data-san="7… Nf3#" data-rings="e1">Checkmate. Your own pieces box your king in: a <strong>smothered mate</strong><sup><a href="#s2">2</a></sup>.</li>
+    </ol>
+</div>
+<p>The right answer is simple: <strong>4. Nxd4!</strong> Take the knight. After <code>4… exd4 5. O-O</code> you're clearly better. Wikipedia calls 3… Nd4 a weak, time-wasting move whose only virtue is the trap<sup><a href="#s2">2</a></sup>, and the engine agrees<sup><a href="#s3">3</a></sup>.</p>
+<figure class="diagram" data-moves="e2e4 e7e5 g1f3 b8c6 f1c4 c6d4" data-arrows="f3d4" data-rings="e5">
+    <figcaption>After <strong>3… Nd4</strong>: e5 (circled) is bait. Take the <strong>knight</strong> instead: <strong>4. Nxd4</strong>.</figcaption>
+</figure>
+
+<h2>Your move 4, by Black's move 3</h2>
+<div class="table-wrap"><table>
+    <tr><th>Black's 3rd move</th><th>Your 4th move</th></tr>
+    <tr><td class="mono">3… Bc5</td><td>The setup: <span class="mono">c3</span> (or d3, O-O)</td></tr>
+    <tr><td class="mono">3… Nf6</td><td><span class="mono">d3</span>: defend e4</td></tr>
+    <tr><td class="mono">3… d6</td><td><span class="mono">Nc3</span>: Légal's trap is ready</td></tr>
+    <tr><td class="mono">3… Nd4</td><td><span class="mono">Nxd4</span>: don't take e5</td></tr>
+</table></div>
+
+<h2>Practice: as White</h2>
+<p>Six games. Black's third move tells you which plan to use. Spring Légal's mate when it's on, take the bait-knight in the Shilling, and play your normal setup otherwise.</p>
+
+<div class="line-drill widget" data-drill-id="0004" data-side="white" data-miss="Not that one. Look for a check, a capture or an attack.">
+    <ul class="drill-lines" hidden>
+        <li data-name="Légal's mate" data-moves="e2e4 e7e5 g1f3 b8c6 f1c4 d7d6 b1c3 c8g4 h2h3 g4h5 f3e5 h5d1 c4f7 e8e7 c3d5" data-san="e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5 Bxd1 Bxf7+ Ke7 Nd5#">
+            <span data-on="e2e4" data-kind="why">the centre.</span>
+            <span data-on="g1f3" data-kind="why">develop, hit e5.</span>
+            <span data-on="f1c4" data-kind="why">the Italian.</span>
+            <span data-on="b1c3" data-kind="why">Black played d6: get the trap ready.</span>
+            <span data-on="h2h3" data-kind="why">ask the bishop.</span>
+            <span data-on="f3e5" data-kind="why">the bishop kept the pin, so spring the trap.</span>
+            <span data-on="c4f7" data-kind="why">check, protected by the knight.</span>
+            <span data-on="c3d5" data-kind="why">that's Légal's mate!</span>
+            <span data-on="c2c3@7" data-kind="ok">Your normal setup move, and fine. But Black played d6: this lesson's weapon is Nc3.</span>
+            <span data-on="d2d3@7" data-kind="ok">Fine normally. But Black played d6: this lesson's weapon is Nc3.</span>
+            <span data-on="e1g1@9" data-kind="ok">Fine, but first ask the pinning bishop a question with a pawn.</span>
+            <span data-on="g2g4@11" data-kind="ok">Good move, but there's a trap to spring. The pin isn't real.</span>
+            <span data-on="e1d1@13" data-kind="trap">That takes back a bishop for your queen. There's checkmate in two instead: start with a check on f7.</span>
+        </li>
+        <li data-name="Légal refused" data-moves="e2e4 e7e5 g1f3 b8c6 f1c4 d7d6 b1c3 c8g4 h2h3 g4h5 f3e5 c6e5 d1h5 e5c4 h5b5 c7c6 b5c4" data-san="e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5 Nxe5 Qxh5 Nxc4 Qb5+ c6 Qxc4">
+            <span data-on="e2e4" data-kind="why">the centre.</span>
+            <span data-on="g1f3" data-kind="why">develop, hit e5.</span>
+            <span data-on="f1c4" data-kind="why">the Italian.</span>
+            <span data-on="b1c3" data-kind="why">Black played d6: get the trap ready.</span>
+            <span data-on="h2h3" data-kind="why">ask the bishop.</span>
+            <span data-on="f3e5" data-kind="why">spring the trap.</span>
+            <span data-on="d1h5" data-kind="why">Black didn't take the queen. Take their bishop.</span>
+            <span data-on="h5b5" data-kind="why">check, and the knight on c4 is attacked: a fork.</span>
+            <span data-on="b5c4" data-kind="why">bishop back. You're a pawn up.</span>
+            <span data-on="c2c3@7" data-kind="ok">Fine normally. But Black played d6: this lesson's weapon is Nc3.</span>
+            <span data-on="d2d3@7" data-kind="ok">Fine normally. But Black played d6: this lesson's weapon is Nc3.</span>
+            <span data-on="d2d3@15" data-kind="trap">That attacks the knight, but it just runs away. Find a check that also hits the knight.</span>
+        </li>
+        <li data-name="Légal, pawn takes" data-moves="e2e4 e7e5 g1f3 b8c6 f1c4 d7d6 b1c3 c8g4 h2h3 g4h5 f3e5 d6e5 d1h5" data-san="e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bh5 Nxe5 dxe5 Qxh5">
+            <span data-on="e2e4" data-kind="why">the centre.</span>
+            <span data-on="g1f3" data-kind="why">develop, hit e5.</span>
+            <span data-on="f1c4" data-kind="why">the Italian.</span>
+            <span data-on="b1c3" data-kind="why">Black played d6: get the trap ready.</span>
+            <span data-on="h2h3" data-kind="why">ask the bishop.</span>
+            <span data-on="f3e5" data-kind="why">spring the trap.</span>
+            <span data-on="d1h5" data-kind="why">their bishop for your knight, and you've won a pawn.</span>
+            <span data-on="c2c3@7" data-kind="ok">Fine normally. But Black played d6: this lesson's weapon is Nc3.</span>
+            <span data-on="d2d3@7" data-kind="ok">Fine normally. But Black played d6: this lesson's weapon is Nc3.</span>
+        </li>
+        <li data-name="No trap today" data-moves="e2e4 e7e5 g1f3 b8c6 f1c4 d7d6 b1c3 c8g4 h2h3 g4f3 d1f3" data-san="e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Bg4 h3 Bxf3 Qxf3">
+            <span data-on="e2e4" data-kind="why">the centre.</span>
+            <span data-on="g1f3" data-kind="why">develop, hit e5.</span>
+            <span data-on="f1c4" data-kind="why">the Italian.</span>
+            <span data-on="b1c3" data-kind="why">Black played d6: get the trap ready.</span>
+            <span data-on="h2h3" data-kind="why">ask the bishop.</span>
+            <span data-on="d1f3" data-kind="why">the bishop took instead of retreating, so no trap. Take back and castle next.</span>
+            <span data-on="c2c3@7" data-kind="ok">Fine normally. But Black played d6: this lesson's weapon is Nc3.</span>
+            <span data-on="d2d3@7" data-kind="ok">Fine normally. But Black played d6: this lesson's weapon is Nc3.</span>
+            <span data-on="g2f3@11" data-kind="ok">Playable, but it breaks up your pawns. Take back with the queen.</span>
+            <span data-on="c4f7@11" data-kind="trap">Kxf7, and you've lost a bishop. Take back on f3 first.</span>
+        </li>
+        <li data-name="The Shilling bait" data-moves="e2e4 e7e5 g1f3 b8c6 f1c4 c6d4 f3d4 e5d4 e1g1/d2d3/c2c3" data-san="e4 e5 Nf3 Nc6 Bc4 Nd4 Nxd4 exd4 O-O/d3/c3">
+            <span data-on="e2e4" data-kind="why">the centre.</span>
+            <span data-on="g1f3" data-kind="why">develop, hit e5.</span>
+            <span data-on="f1c4" data-kind="why">the Italian.</span>
+            <span data-on="f3d4" data-kind="why">take the bait-knight, not the pawn.</span>
+            <span data-on="e1g1" data-kind="why">king safe. You're clearly better.</span>
+            <span data-on="d2d3" data-kind="why">solid. Castle next. You're clearly better.</span>
+            <span data-on="c2c3" data-kind="why">hits the pawn on d4. You're better.</span>
+            <span data-on="f3e5@7" data-kind="trap">That's the trap! Qg5 attacks your knight and g2 at once, and if your knight takes f7, Black mates you. Take the knight on d4 instead.</span>
+            <span data-on="e1g1@7" data-kind="ok">Also good (the engine likes it), but simplest is to take the knight on d4.</span>
+            <span data-on="c2c3@7" data-kind="ok">Playable, but simplest is to take the knight on d4.</span>
+        </li>
+        <li data-name="Back to normal" data-moves="e2e4 e7e5 g1f3 b8c6 f1c4 f8c5 c2c3/d2d3/e1g1" data-san="e4 e5 Nf3 Nc6 Bc4 Bc5 c3/d3/O-O">
+            <span data-on="e2e4" data-kind="why">the centre.</span>
+            <span data-on="g1f3" data-kind="why">develop, hit e5.</span>
+            <span data-on="f1c4" data-kind="why">the Italian.</span>
+            <span data-on="c2c3" data-kind="why">Black played Bc5: your normal setup. No trap needed.</span>
+            <span data-on="d2d3" data-kind="why">Black played Bc5: your normal setup. No trap needed.</span>
+            <span data-on="e1g1" data-kind="why">Black played Bc5: your normal setup. No trap needed.</span>
+            <span data-on="b1c3@7" data-kind="ok">Fine, but Nc3 is for when Black plays d6. Against Bc5, use your setup.</span>
+        </li>
+    </ul>
+</div>
+
+<p>Play until you've seen all six and got each without a slip.</p>
+
+<h2>Check yourself</h2>
+<div class="quiz widget" data-quiz-id="0004">
+    <fieldset class="q" data-answer="2">
+        <legend>1. Black answers 3. Bc4 with 3… d6. Your move?</legend>
+        <figure class="diagram" data-moves="e2e4 e7e5 g1f3 b8c6 f1c4 d7d6"></figure>
+        <div class="options"><button>Nxe5</button><button>c3</button><button>Nc3</button><button>Bxf7+</button></div>
+        <p class="why" hidden>Nc3 gets the knight ready for Légal's mate. (c3 is fine too, but then the trap can't happen.)</p>
+    </fieldset>
+    <fieldset class="q" data-answer="0">
+        <legend>2. After 5. h3 Bh5, is 6. Nxe5 good?</legend>
+        <figure class="diagram" data-moves="e2e4 e7e5 g1f3 b8c6 f1c4 d7d6 b1c3 c8g4 h2h3 g4h5"></figure>
+        <div class="options"><button>Yes, the trap works</button><button>No, it loses queen</button><button>No, it loses knight</button><button>Yes, it wins rook</button></div>
+        <p class="why" hidden>If Bxd1, then Bxf7+ Ke7 Nd5#. If Black takes the knight instead, Qxh5 and you're a pawn up.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="3">
+        <legend>3. Same idea, but Black took: 5… Bxf3. Your move?</legend>
+        <figure class="diagram" data-moves="e2e4 e7e5 g1f3 b8c6 f1c4 d7d6 b1c3 c8g4 h2h3 g4f3"></figure>
+        <div class="options"><button>gxf3</button><button>Bxf7+</button><button>Nd5</button><button>Qxf3</button></div>
+        <p class="why" hidden>Take back with the queen. No trap today, just a good position.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="1">
+        <legend>4. Black plays 3… Nd4. Your move?</legend>
+        <figure class="diagram" data-moves="e2e4 e7e5 g1f3 b8c6 f1c4 c6d4"></figure>
+        <div class="options"><button>Nxe5</button><button>Nxd4</button><button>Bxf7+</button><button>Qe2</button></div>
+        <p class="why" hidden>Nxd4. Taking e5 walks into Qg5!, the Blackburne Shilling trap.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="2">
+        <legend>5. After 6… Nxe5 7. Qxh5 Nxc4, your move?</legend>
+        <figure class="diagram" data-moves="e2e4 e7e5 g1f3 b8c6 f1c4 d7d6 b1c3 c8g4 h2h3 g4h5 f3e5 c6e5 d1h5 e5c4"></figure>
+        <div class="options"><button>d3</button><button>Qxf7+</button><button>Qb5+</button><button>Qe2</button></div>
+        <p class="why" hidden>Qb5+ forks the king and the knight. Qxf7+? Kxf7 just loses the queen.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="0">
+        <legend>6. What is a pin?</legend>
+        <div class="options"><button>A piece that can't safely move</button><button>A check given by two pieces</button><button>A pawn that blocks a bishop</button><button>A trap that wins the queen</button></div>
+        <p class="why" hidden>A pinned piece can't move without exposing something more valuable behind it, like the knight on f3 in front of the queen.</p>
+    </fieldset>
+    <p class="score" aria-live="polite"></p>
+</div>
+
+<div class="next">
+    <p><strong>Your win:</strong> you have a trap ready against 3… d6, you won't fall for 3… Nd4, and you know which plan fits each of Black's third moves.</p>
+    <p><strong>Try it for real:</strong> play the Italian as White and watch Black's third move. If a friend plays d6 and then pins with Bg4, you know what to do.</p>
+    <p><strong>Keep handy:</strong> <a href="../reference/traps.html">Traps on one page</a> · <a href="../reference/italian-setup.html">The Italian setup</a> · <a href="../reference/notation.html">Notation</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../index.html">Course home</a></p>
+    <p><strong>Read next (primary source):</strong> Wikipedia's <a href="https://en.wikipedia.org/wiki/L%C3%A9gal_Trap">"Légal Trap"</a>: the history, and every way Black can go wrong.</p>
+    <p><strong>Questions?</strong> Ask your teacher (Claude). And tell me about those real games: what went wrong?</p>
+</div>
+
+<hr>
+<h2>Sources</h2>
+<ol class="sources">
+    <li id="s1">Wikipedia, <a href="https://en.wikipedia.org/wiki/L%C3%A9gal_Trap">"Légal Trap"</a>. The line 3… d6 4. Nc3 Bg4 5. h3 Bh5 6. Nxe5, the mate, Black's better defences, and that it occurs at lower levels.</li>
+    <li id="s2">Wikipedia, <a href="https://en.wikipedia.org/wiki/Blackburne_Shilling_Gambit">"Blackburne Shilling Gambit"</a>. 3… Nd4 4. Nxe5? Qg5!, the smothered mate after 5. Nxf7??, and 4. Nxd4 as the answer.</li>
+    <li id="s3">Stockfish engine analysis (run for this lesson, depth 18). After 6. Nxe5 White is about 2 pawns better whatever Black does; 8. Qb5+ is the only good move after 7… Nxc4; after 3… Nd4, 4. Nxd4 gives White about +1.2, while 4. Nxe5? Qg5 favours Black.</li>
+</ol>
+
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/board.js"></script>
+</body>
+</html>

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Traps on one page</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body data-subject="chess">
+<main>
+<p class="eyebrow"><a href="../index.html">Chess Openings</a> · Reference</p>
+<h1>Traps as White</h1>
+<p class="lede">After 1. e4 e5 2. Nf3 Nc6 3. Bc4, Black's third move decides.</p>
+
+<div class="table-wrap"><table>
+    <tr><th>Black's 3rd move</th><th>Your 4th move</th></tr>
+    <tr><td class="mono">3… Bc5</td><td>The setup: <span class="mono">c3</span> (or d3, O-O)</td></tr>
+    <tr><td class="mono">3… Nf6</td><td><span class="mono">d3</span>: defend e4</td></tr>
+    <tr><td class="mono">3… d6</td><td><span class="mono">Nc3</span>: Légal's trap is ready</td></tr>
+    <tr><td class="mono">3… Nd4</td><td><span class="mono">Nxd4</span>: don't take e5</td></tr>
+</table></div>
+
+<h2>Légal's mate (spring it)</h2>
+<p class="mono">3… d6 4. Nc3 Bg4 5. h3 Bh5? 6. Nxe5! Bxd1?? 7. Bxf7+ Ke7 8. Nd5#</p>
+<figure class="diagram" data-moves="e2e4 e7e5 g1f3 b8c6 f1c4 d7d6 b1c3 c8g4 h2h3 g4h5 f3e5 h5d1 c4f7 e8e7 c3d5" data-rings="e7">
+    <figcaption>The final position: checkmate with three minor pieces.</figcaption>
+</figure>
+<ul>
+    <li>Only if the bishop retreats to <strong>h5</strong>. If <span class="mono">5… Bxf3</span>, play <span class="mono">6. Qxf3</span>.</li>
+    <li>If Black takes the knight instead: <span class="mono">6… dxe5 7. Qxh5</span>, or <span class="mono">6… Nxe5 7. Qxh5 Nxc4 8. Qb5+!</span> and <span class="mono">9. Qxc4</span>. You're a pawn up either way.</li>
+</ul>
+
+<h2>Blackburne Shilling (dodge it)</h2>
+<p class="mono">3… Nd4 4. Nxd4! exd4 5. O-O</p>
+<figure class="diagram" data-moves="e2e4 e7e5 g1f3 b8c6 f1c4 c6d4 f3e5 d8g5" data-arrows="g5e5 g5g2" data-rings="e5 g2">
+    <figcaption>Why not 4. Nxe5?: <strong>Qg5!</strong> hits the knight and g2. If 5. Nxf7?? Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3#.</figcaption>
+</figure>
+
+<p class="aside">Learned in <a href="../lessons/0004-traps-as-white.html">lesson 4</a>. Terms: <a href="glossary.html">glossary</a>.</p>
+</main>
+<script src="../assets/board.js"></script>
+</body>
+</html>
