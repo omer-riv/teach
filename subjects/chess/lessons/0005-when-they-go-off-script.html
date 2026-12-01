@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5 · When they go off-script</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body data-subject="chess">
+<main>
+
+<p class="eyebrow"><a href="../index.html">Chess Openings</a> · Lesson 5 · ~12 min</p>
+<h1>When they go off-script</h1>
+<p class="lede">Your friend didn't play the moves from the lessons. Here's what to do when that happens, with three questions and two rules.</p>
+
+<p class="mission"><strong>Why this now.</strong> In your real games, your friends reacted differently from the lessons, so the trap and the setup never appeared. That's normal: nobody can memorise every reply. What wins casual games is knowing what to do <em>anyway</em>. This lesson gives you a routine for any surprise move, and a plan for the most common surprise: Black not answering 1. e4 with e5.</p>
+
+<h2>Warm-up: from last time</h2>
+<div class="quiz widget" data-quiz-id="0005-warmup">
+    <fieldset class="q" data-answer="2">
+        <legend>After 3. Bc4, Black plays 3… d6. Your trap-ready move?</legend>
+        <figure class="diagram" data-moves="e2e4 e7e5 g1f3 b8c6 f1c4 d7d6"></figure>
+        <div class="options"><button>c3</button><button>Nxe5</button><button>Nc3</button><button>Bxf7+</button></div>
+        <p class="why" hidden>Nc3, ready for h3 and Légal's mate if the bishop pins and retreats to h5.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="0">
+        <legend>Black plays 3… Nd4 instead. Your move?</legend>
+        <figure class="diagram" data-moves="e2e4 e7e5 g1f3 b8c6 f1c4 c6d4"></figure>
+        <div class="options"><button>Nxd4</button><button>Nxe5</button><button>Bxf7+</button><button>c3</button></div>
+        <p class="why" hidden>Nxd4. Nxe5? walks into Qg5!, the Blackburne Shilling.</p>
+    </fieldset>
+    <p class="score" aria-live="polite"></p>
+</div>
+
+<h2>The three questions</h2>
+<p>Whenever your opponent plays a move you didn't expect, ask these, in this order:</p>
+<ol>
+    <li><strong>What does it attack?</strong> Look at every square the moved piece now hits. Is something of yours under attack, or is there a threat on f2/f7?</li>
+    <li><strong>Did they leave me the centre?</strong> If e4 and d4 can both be yours, take them.</li>
+    <li><strong>Which piece is still at home?</strong> Bring out a knight or bishop towards the centre, then castle.</li>
+</ol>
+<p>These are just the three jobs from <a href="0001-the-italian-setup.html">lesson 1</a>, plus a safety check first. Good opening play is mostly principles, not memory<sup><a href="#s1">1</a></sup>.</p>
+<p class="formula">1. What does it attack?<br>2. Can I take the centre?<br>3. Develop, then castle.</p>
+
+<h2>Rule 1: no e5? Take the centre with d4</h2>
+<p>After <code>1. e4</code>, many friends won't play e5. Whatever they play, if your d-pawn can safely go to d4, push it. Now you own the centre with two pawns. This is White's main plan against every one of these<sup><a href="#s2">2</a></sup>, and the engine rates it at or near the top every time<sup><a href="#s3">3</a></sup>.</p>
+
+<div class="table-wrap"><table>
+    <tr><th>They play</th><th>Its name</th><th>You play</th></tr>
+    <tr><td class="mono">1… c5</td><td>Sicilian</td><td class="mono">2. Nf3, then 3. d4</td></tr>
+    <tr><td class="mono">1… e6</td><td>French</td><td class="mono">2. d4</td></tr>
+    <tr><td class="mono">1… c6</td><td>Caro-Kann</td><td class="mono">2. d4</td></tr>
+    <tr><td class="mono">1… g6 or d6</td><td>Modern / Pirc</td><td class="mono">2. d4</td></tr>
+    <tr><td class="mono">1… d5</td><td>Scandinavian</td><td class="mono">2. exd5, then Nc3</td></tr>
+</table></div>
+
+<div class="diagram-pair">
+    <figure class="diagram" data-moves="e2e4 e7e6" data-arrows="d2d4">
+        <figcaption><strong>1… e6</strong> (French): <strong>2. d4</strong>, two pawns in the centre.</figcaption>
+    </figure>
+    <figure class="diagram" data-moves="e2e4 c7c6" data-arrows="d2d4">
+        <figcaption><strong>1… c6</strong> (Caro-Kann): the same, <strong>2. d4</strong>.</figcaption>
+    </figure>
+</div>
+
+<p>After French or Caro-Kann, Black usually plays <code>2… d5</code>, attacking e4. Question 1! Defend it with <strong>Nc3</strong> (or Nd2), or push it past with <strong>e5</strong>. All three are main lines<sup><a href="#s2">2</a></sup>.</p>
+
+<h3>The Sicilian, 1… c5</h3>
+<p>Here d4 at once would let Black swap pawns. So develop first, <code>2. Nf3</code>, then <code>3. d4</code>. After <code>3… cxd4</code>, take back with the <strong>knight</strong>: <code>4. Nxd4</code>. Your queen taking would be chased around, just like in <a href="0003-punish-the-early-queen.html">lesson 3</a>. When Black's knight comes to f6 and attacks e4, defend with <strong>Nc3</strong><sup><a href="#s2">2</a>,<a href="#s3">3</a></sup>.</p>
+<figure class="diagram" data-moves="e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6" data-arrows="f6e4 b1c3" data-rings="e4">
+    <figcaption>After <strong>4… Nf6</strong>: the knight attacks e4 (question 1). <strong>5. Nc3</strong> defends and develops.</figcaption>
+</figure>
+
+<h3>The Scandinavian, 1… d5</h3>
+<p>Black attacks e4 straight away. Take: <code>2. exd5</code>. If the queen takes back, <code>2… Qxd5</code>, it's out early, so develop <em>with an attack on it</em>: <strong>3. Nc3</strong>. Wikipedia: Black "must spend another tempo moving the queen"<sup><a href="#s2">2</a></sup>. It's the same idea as your …Nd4 in lesson 3, this time as White.</p>
+<figure class="diagram" data-moves="e2e4 d7d5 e4d5 d8d5 b1c3" data-arrows="c3d5" data-rings="d5">
+    <figcaption><strong>3. Nc3</strong>: a developing move that attacks the queen. You gain a tempo.</figcaption>
+</figure>
+
+<h2>Rule 2: Bc4 only after …e5</h2>
+<p>Your Italian bishop works because, after 1… e5, it aims at f7 and nothing can hit it. Against e6 or c6, Black plays …d5 next. The pawn on d5 attacks your bishop on c4 (and e6 blocks its path to f7 anyway). The engine rates <code>2. Bc4</code> as handing Black the slightly better game in both<sup><a href="#s3">3</a></sup>.</p>
+<figure class="diagram" data-moves="e2e4 e7e6 f1c4 d7d5" data-arrows="d5c4 d5e4" data-rings="c4">
+    <figcaption><strong>1… e6 2. Bc4? d5</strong>: the bishop is hit and must move again. Wasted time.</figcaption>
+</figure>
+
+<h2>When they dodge your trap</h2>
+<p>A trap only works if they walk into it. When they don't, go back to the three questions. Example: you set up Légal's trap with 4. Nc3, but your friend plays <code>4… Nf6</code> instead of …Bg4.</p>
+<ul>
+    <li><strong>The calm way:</strong> <code>5. d3</code> or <code>5. O-O</code>. Your normal setup: develop, castle.</li>
+    <li><strong>The sharp way:</strong> <code>5. Ng5!</code> Knight and bishop both hit f7, which only the king defends. That's lesson 2's idea, as White. The engine rates it the strongest, about a pawn better for White<sup><a href="#s3">3</a></sup>.</li>
+</ul>
+<figure class="diagram" data-moves="e2e4 e7e5 g1f3 b8c6 f1c4 d7d6 b1c3 g8f6 f3g5" data-arrows="g5f7 c4f7" data-rings="f7">
+    <figcaption><strong>5. Ng5</strong>: two attackers on f7, one defender. Black has to deal with it.</figcaption>
+</figure>
+
+<h2>Practice: they go off-script</h2>
+<p>Six games as White. Each time, Black plays something different. Use the three questions. More than one move is often fine, and the drill accepts any move the engine rates as good.</p>
+
+<div class="line-drill widget" data-drill-id="0005" data-side="white" data-miss="Not that one. Ask: what does their move attack? Can I take the centre? Which piece is still at home?">
+    <ul class="drill-lines" hidden>
+        <li data-name="Sicilian: 1… c5" data-moves="e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6 b1c3" data-san="e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3">
+            <span data-on="e2e4" data-kind="why">as always.</span>
+            <span data-on="g1f3" data-kind="why">develop first, so d4 comes with support.</span>
+            <span data-on="d2d4" data-kind="why">take the centre.</span>
+            <span data-on="f3d4" data-kind="why">recapture with a piece, not the queen.</span>
+            <span data-on="b1c3" data-kind="why">their knight attacked e4, and this defends it while developing.</span>
+            <span data-on="b1c3@3" data-kind="ok">Good too (the engine likes it). For this drill, play Nf3 and then d4.</span>
+            <span data-on="d2d4@3" data-kind="ok">Also playable. For this drill, develop first: Nf3, then d4.</span>
+            <span data-on="d1d4@7" data-kind="ok">Playable, but your queen in the centre gets chased (think lesson 3). Take with the knight.</span>
+            <span data-on="f1c4@9" data-kind="ok">Develops, but their knight attacks e4. Question 1: defend it while developing.</span>
+            <span data-on="f2f3@9" data-kind="ok">That defends e4, fine. But a developing move would do it better.</span>
+        </li>
+        <li data-name="French: 1… e6" data-moves="e2e4 e7e6 d2d4 d7d5 b1c3/b1d2/e4e5" data-san="e4 e6 d4 d5 Nc3/Nd2/e5">
+            <span data-on="e2e4" data-kind="why">as always.</span>
+            <span data-on="d2d4" data-kind="why">no e5, so take the centre.</span>
+            <span data-on="b1c3" data-kind="why">d5 attacked e4, and this defends it while developing. The main line.</span>
+            <span data-on="b1d2" data-kind="why">defends e4. A main line too.</span>
+            <span data-on="e4e5" data-kind="why">pushes past and gains space. A main line too.</span>
+            <span data-on="f1c4@3" data-kind="trap">Rule 2: no …e5, no Bc4. Black plays …d5 and hits the bishop. Take the centre instead.</span>
+            <span data-on="b1c3@3" data-kind="ok">Fine, but they've left you the centre. Take it with a pawn.</span>
+            <span data-on="g1f3@3" data-kind="ok">Fine (the engine likes it), but they've left you the centre. Take it with a pawn.</span>
+            <span data-on="e4d5@5" data-kind="ok">Playable, but it gives up your centre pawn. Defend e4 or push it.</span>
+        </li>
+        <li data-name="Caro-Kann: 1… c6" data-moves="e2e4 c7c6 d2d4 d7d5 b1c3/b1d2/e4e5/e4d5" data-san="e4 c6 d4 d5 Nc3/Nd2/e5/exd5">
+            <span data-on="e2e4" data-kind="why">as always.</span>
+            <span data-on="d2d4" data-kind="why">no e5, so take the centre.</span>
+            <span data-on="b1c3" data-kind="why">defends e4 while developing. The main line.</span>
+            <span data-on="b1d2" data-kind="why">defends e4. A main line too.</span>
+            <span data-on="e4e5" data-kind="why">pushes past and gains space. A main line too.</span>
+            <span data-on="e4d5" data-kind="why">swaps pawns. Also a main line.</span>
+            <span data-on="f1c4@3" data-kind="trap">Rule 2: no …e5, no Bc4. Black plays …d5 and hits the bishop. Take the centre instead.</span>
+            <span data-on="c2c4@3" data-kind="ok">The engine likes that, but keep it simple: take the centre with the d-pawn.</span>
+            <span data-on="b1c3@3" data-kind="ok">Fine, but they've left you the centre. Take it with a pawn.</span>
+            <span data-on="g1f3@3" data-kind="ok">Fine, but they've left you the centre. Take it with a pawn.</span>
+        </li>
+        <li data-name="Scandinavian: 1… d5" data-moves="e2e4 d7d5 e4d5 d8d5 b1c3 d5a5 d2d4/g1f3" data-san="e4 d5 exd5 Qxd5 Nc3 Qa5 d4/Nf3">
+            <span data-on="e2e4" data-kind="why">as always.</span>
+            <span data-on="e4d5" data-kind="why">they attacked e4. Take their pawn.</span>
+            <span data-on="b1c3" data-kind="why">develops and attacks the queen: a tempo.</span>
+            <span data-on="d2d4" data-kind="why">now take the centre.</span>
+            <span data-on="g1f3" data-kind="why">develop. d4 comes next.</span>
+            <span data-on="e4e5@3" data-kind="ok">Playable, but simpler: their pawn on d5 can be taken.</span>
+            <span data-on="b1c3@3" data-kind="ok">Defends e4, fine. But you can simply take their pawn.</span>
+            <span data-on="d2d4@5" data-kind="ok">Good, but there's a move that develops <em>and</em> attacks the queen.</span>
+            <span data-on="g1f3@5" data-kind="ok">Good, but there's a move that develops <em>and</em> attacks the queen.</span>
+            <span data-on="f1c4@5" data-kind="trap">That attacks the queen, but the queen just takes your bishop: Qxc4.</span>
+        </li>
+        <li data-name="Modern: 1… g6" data-moves="e2e4 g7g6 d2d4 f8g7 b1c3/g1f3" data-san="e4 g6 d4 Bg7 Nc3/Nf3">
+            <span data-on="e2e4" data-kind="why">as always.</span>
+            <span data-on="d2d4" data-kind="why">no e5, so take the centre.</span>
+            <span data-on="b1c3" data-kind="why">develop, and support e4. The main line.</span>
+            <span data-on="g1f3" data-kind="why">develop towards the centre.</span>
+            <span data-on="g1f3@3" data-kind="ok">Fine, but they've left you the centre. Take it with a pawn.</span>
+            <span data-on="b1c3@3" data-kind="ok">Fine, but they've left you the centre. Take it with a pawn.</span>
+            <span data-on="f1c4@3" data-kind="ok">Playable here, but first take the centre while it's free.</span>
+        </li>
+        <li data-name="Trap dodged: 4… Nf6" data-moves="e2e4 e7e5 g1f3 b8c6 f1c4 d7d6 b1c3 g8f6 f3g5/d2d3/e1g1" data-san="e4 e5 Nf3 Nc6 Bc4 d6 Nc3 Nf6 Ng5/d3/O-O">
+            <span data-on="e2e4" data-kind="why">as always.</span>
+            <span data-on="g1f3" data-kind="why">develop, hit e5.</span>
+            <span data-on="f1c4" data-kind="why">they played e5, so Bc4 is right.</span>
+            <span data-on="b1c3" data-kind="why">Black played d6: trap ready.</span>
+            <span data-on="f3g5" data-kind="why">no trap, but f7 now has two attackers. The engine's top move.</span>
+            <span data-on="d2d3" data-kind="why">calm and solid. Castle next.</span>
+            <span data-on="e1g1" data-kind="why">king safe. Calm and solid.</span>
+            <span data-on="c2c3@7" data-kind="ok">Fine, but against d6 your trap move is Nc3 (lesson 4).</span>
+            <span data-on="f3e5@9" data-kind="trap">Nothing pins your knight this time, so e5 isn't free: Black just takes the knight, and you've swapped it for a pawn.</span>
+        </li>
+    </ul>
+</div>
+
+<p>Play until you've seen all six. The aim isn't memorising: it's asking the three questions until they're automatic.</p>
+
+<h2>Check yourself</h2>
+<div class="quiz widget" data-quiz-id="0005">
+    <fieldset class="q" data-answer="1">
+        <legend>1. Black answers 1. e4 with 1… c6. Your move?</legend>
+        <figure class="diagram" data-moves="e2e4 c7c6"></figure>
+        <div class="options"><button>Bc4</button><button>d4</button><button>Qh5</button><button>a3</button></div>
+        <p class="why" hidden>No e5, so take the centre with d4. Bc4 runs into …d5.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="3">
+        <legend>2. 1. e4 d5. Your move?</legend>
+        <figure class="diagram" data-moves="e2e4 d7d5"></figure>
+        <div class="options"><button>d3</button><button>f3</button><button>Bd3</button><button>exd5</button></div>
+        <p class="why" hidden>Their pawn attacks e4, and you can take it. If the queen takes back, Nc3 gains a tempo.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="0">
+        <legend>3. After 2. exd5 Qxd5, your move?</legend>
+        <figure class="diagram" data-moves="e2e4 d7d5 e4d5 d8d5"></figure>
+        <div class="options"><button>Nc3</button><button>Bc4</button><button>Qe2</button><button>c4</button></div>
+        <p class="why" hidden>Nc3 develops and attacks the queen. Bc4? attacks it too, but Qxc4 takes the bishop.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="2">
+        <legend>4. When is the Italian bishop move Bc4 a good idea?</legend>
+        <div class="options"><button>After Black plays e6</button><button>After Black plays c6</button><button>After Black plays e5</button><button>After Black plays d5</button></div>
+        <p class="why" hidden>After …e5. Against e6 or c6, …d5 is coming to hit the bishop.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="1">
+        <legend>5. Sicilian: their knight lands on f6. What does it attack, and what do you play?</legend>
+        <figure class="diagram" data-moves="e2e4 c7c5 g1f3 d7d6 d2d4 c5d4 f3d4 g8f6"></figure>
+        <div class="options"><button>Nothing; play a3</button><button>e4; play Nc3</button><button>d4; play c3</button><button>Nothing; play Bc4</button></div>
+        <p class="why" hidden>It attacks e4. Nc3 defends it and develops.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="3">
+        <legend>6. You set Légal's trap, but they play 4… Nf6. Which move puts two attackers on f7?</legend>
+        <figure class="diagram" data-moves="e2e4 e7e5 g1f3 b8c6 f1c4 d7d6 b1c3 g8f6"></figure>
+        <div class="options"><button>d3</button><button>O-O</button><button>h3</button><button>Ng5</button></div>
+        <p class="why" hidden>Ng5: knight and bishop both hit f7. d3 and O-O are fine too, just calmer.</p>
+    </fieldset>
+    <p class="score" aria-live="polite"></p>
+</div>
+
+<div class="next">
+    <p><strong>Your win:</strong> when a friend plays something unexpected, you have a routine (three questions) and a plan (take the centre, develop, castle), instead of a memorised line.</p>
+    <p><strong>Try it for real:</strong> play three games as White. After every surprise move, ask the three questions before you move.</p>
+    <p><strong>Bring me a game:</strong> in the chess app, open a finished game and copy its moves (usually Share → PGN, or the move list). Paste them here, and I'll run the engine over them and show you exactly where it went wrong.</p>
+    <p><strong>Keep handy:</strong> <a href="../reference/off-script.html">Off-script on one page</a> · <a href="../reference/traps.html">Traps</a> · <a href="../reference/notation.html">Notation</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../index.html">Course home</a></p>
+    <p><strong>Read next (primary source):</strong> Lichess, <a href="https://lichess.org/@/Olaffo/blog/the-5-opening-principles-every-club-player-needs-to-master/uD07rPys">"The 5 opening principles every club player needs to master"</a>: the principles behind the three questions.</p>
+    <p><strong>Wisdom:</strong> <a href="https://www.reddit.com/r/chessbeginners/">r/chessbeginners</a> is friendly to "what went wrong in this game?" posts.</p>
+</div>
+
+<hr>
+<h2>Sources</h2>
+<ol class="sources">
+    <li id="s1">Lichess, <a href="https://lichess.org/@/Olaffo/blog/the-5-opening-principles-every-club-player-needs-to-master/uD07rPys">"The 5 opening principles every club player needs to master"</a>. Centre, development, castling.</li>
+    <li id="s2">Wikipedia: <a href="https://en.wikipedia.org/wiki/Sicilian_Defence">Sicilian Defence</a> (2. Nf3 is White's main move, then 3. d4), <a href="https://en.wikipedia.org/wiki/French_Defence">French Defence</a> (2. d4 d5, then 3. Nc3, Nd2 or e5), <a href="https://en.wikipedia.org/wiki/Caro%E2%80%93Kann_Defence">Caro–Kann Defence</a> (2. d4 d5, then 3. Nc3, Nd2, e5 or exd5), <a href="https://en.wikipedia.org/wiki/Scandinavian_Defense">Scandinavian Defense</a> (after 2… Qxd5 3. Nc3 "Black must spend another tempo moving the queen"), <a href="https://en.wikipedia.org/wiki/Modern_Defense">Modern Defense</a> (2. d4 Bg7 3. Nc3).</li>
+    <li id="s3">Stockfish engine analysis (run for this lesson, depth 16–18). Every drill move was checked; alternatives the engine rates close to the best are accepted. 2. Bc4 against 1… e6 or 1… c6 scores about −0.3; 5. Ng5 after 4… Nf6 scores about +1.</li>
+</ol>
+
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/board.js"></script>
+</body>
+</html>
