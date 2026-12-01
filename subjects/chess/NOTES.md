@@ -13,8 +13,8 @@ Part 1 · First wins
 2. Don't get mated early (Black): g6 then Nf6; Nc6 first vs 2.Qh5  ← lesson 0002
 3. Punish the early queen (Black): …Nd4 vs Qf3/Qb3, Nxc2+ fork, Bxf7+ Ke7, no jump vs Ne2  ← lesson 0003
 4. Traps as White: 3…d6 → Nc3 (Légal), 3…Nd4 → Nxd4 (Shilling)  ← lesson 0004
+5. Off-script: three questions (attack? centre? develop/castle); no e5 → d4; Bc4 only after e5; trap dodged → Ng5 or calm  ← lesson 0005
 Coming up
-5. When Black skips e5
 6. After move 6: simple middle-game plan
 7. Pins and forks
 8. Meeting 1.d4
@@ -25,3 +25,4 @@ Coming up
 - 2026-11-27: Finished lesson 2 (score not yet reported). Asked for more board pictures: added diagrams to lessons 1–2 and references, spelled-out moves, and a notation reference page with a square-finding drill.
 - 2026-11-28: Lesson 2 'went okay'; Scholar's mate was the most interesting part. Published lesson 0003 (punish the early queen). Still no report of real games.
 - 2026-11-29: Lesson 3: quiz 6/6, drill mostly fine. Has played real games: 'mixed' (details not given; ask). Chose traps as White next; published lesson 0004.
+- 2026-12-01: Lesson 4 done (score not given). Real games: couldn't use the trap or the opening because opponents reacted differently. Published lesson 0005 (off-script: principles over lines). Offered to analyse a pasted game (PGN) with Stockfish; that is the best next signal.
