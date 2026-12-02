@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5 · Traits and generics</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body data-subject="rust">
+<main>
+
+<p class="eyebrow"><a href="../index.html">Rust</a> · Lesson 5 · Part A · ~9 min</p>
+<h1>Traits and generics</h1>
+<p class="lede">Rust replaces both templates and virtual functions with one feature, traits. A generic bound gives you static dispatch. <code>dyn</code> gives you a vtable.</p>
+
+<p class="mission"><strong>Why this matters to you.</strong> A security product is a pipeline of pluggable pieces: rules, detectors, event sinks. In Rust each is a trait. You'll pick static dispatch where speed matters, <code>dyn</code> where you need a mixed list loaded at runtime, and you'll read library APIs (Aya's included) written in trait bounds.</p>
+
+<h2>Warm-up: from earlier lessons</h2>
+<div class="quiz widget" data-quiz-id="0005-warmup">
+    <fieldset class="q" data-answer="1">
+        <legend><code>v</code> has 3 elements. <code>v[10]</code>…</legend>
+        <div class="options"><button>Is rejected by rustc</button><button>Panics at runtime</button><button>Returns <code>None</code></button></div>
+        <p class="why" hidden>Indexing is bounds-checked at runtime and panics. <code>v.get(10)</code> is the version that returns <code>None</code>.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="2">
+        <legend>Inside a function returning <code>Result</code>, <code>?</code> on an <code>Err</code>…</legend>
+        <div class="options"><button>Panics with the error</button><button>Ignores it and continues</button><button>Returns it to caller</button></div>
+        <p class="why" hidden>It returns early with the error (converted via <code>From</code>). An <code>Ok</code> is unwrapped and execution continues.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="0">
+        <legend><code>struct Fd(i32)</code> implements <code>Drop</code> to close the descriptor. Can it also be <code>Copy</code>?</legend>
+        <div class="options"><button>No, never</button><button>Yes, if derived</button><button>Only when cloned</button></div>
+        <p class="why" hidden>A type with a destructor can't be <code>Copy</code> (E0184). Otherwise two copies would both close the same descriptor.</p>
+    </fieldset>
+    <p class="score" aria-live="polite"></p>
+</div>
+
+<h2>A trait is an interface</h2>
+<p>"A trait defines the functionality a particular type has and can share with other types". The Book adds that traits are similar to interfaces in other languages<sup><a href="#s1">1</a></sup>. Implementations live outside the type, in an <code>impl Trait for Type</code> block.</p>
+<pre class="code run" data-expect="ok"><code>trait Rule {
+    fn name(&amp;self) -&gt; String;
+    fn hit(&amp;self, pid: u32) -&gt; bool;
+}
+
+struct DenyPid(u32);
+
+impl Rule for DenyPid {
+    fn name(&amp;self) -&gt; String {
+        format!("deny pid {}", self.0)
+    }
+    fn hit(&amp;self, pid: u32) -&gt; bool {
+        pid == self.0
+    }
+}
+
+fn check&lt;R: Rule&gt;(r: &amp;R, pid: u32) {
+    if r.hit(pid) {
+        println!("{} matched", r.name());
+    }
+}
+
+fn main() {
+    check(&amp;DenyPid(7), 7);
+}</code></pre>
+<p><code>&amp;self</code> is the receiver: a borrowed <code>this</code>, in lesson 2's terms. <code>check&lt;R: Rule&gt;</code> is generic over any <code>R</code> that implements <code>Rule</code>. That's a <strong>trait bound</strong>.</p>
+
+<h2>Generics: templates with the contract checked up front</h2>
+<p>Like templates, generics are <strong>monomorphized</strong>: the compiler emits a copy per concrete type, so "we pay no runtime cost for using generics"<sup><a href="#s2">2</a></sup>. The difference is <em>when</em> the code is checked. A C++ template body is checked only when it's instantiated. A Rust generic body is checked once, against its bounds, and may use only what the bounds promise. Think C++20 concepts, but mandatory.</p>
+<pre class="code run" data-expect="E0369"><code>fn largest&lt;T&gt;(xs: &amp;[T]) -&gt; &amp;T {
+    let mut m = &amp;xs[0];
+    for x in xs {
+        if x &gt; m {
+            m = x;
+        }
+    }
+    m
+}
+
+fn main() {
+    println!("{}", largest(&amp;[3, 9, 2]));
+}</code></pre>
+<p>E0369: <code>&gt;</code> can't be applied to <code>&amp;T</code>, because nothing says <code>T</code> can be compared. Even calling it with integers doesn't help. The Book's fix is to add the bound<sup><a href="#s2">2</a></sup>, here in a <code>where</code> clause, which reads better once bounds get long:</p>
+<pre class="code run" data-expect="ok"><code>fn largest&lt;T&gt;(xs: &amp;[T]) -&gt; &amp;T
+where
+    T: PartialOrd,
+{
+    let mut m = &amp;xs[0];
+    for x in xs {
+        if x &gt; m {
+            m = x;
+        }
+    }
+    m
+}
+
+fn main() {
+    println!("{}", largest(&amp;[3, 9, 2]));
+}</code></pre>
+<p>Operators are traits too: <code>&gt;</code> is <code>PartialOrd</code>, <code>==</code> is <code>PartialEq</code>, <code>+</code> is <code>Add</code>. That's why lesson 4's <code>Option + 1</code> failed: <code>Option</code> doesn't implement <code>Add</code>.</p>
+
+<h2><code>dyn Trait</code>: the vtable, on demand</h2>
+<p>A <code>Vec</code> holds one type. For a mixed list of rules, use a <strong>trait object</strong>, <code>dyn Rule</code>, behind a pointer such as <code>Box</code> (≈ <code>unique_ptr</code>) or <code>&amp;</code>. Calls then go through a vtable: dynamic dispatch, with a lookup cost and no inlining<sup><a href="#s3">3</a></sup>.</p>
+<pre class="code run" data-expect="ok"><code>trait Rule {
+    fn hit(&amp;self, pid: u32) -&gt; bool;
+}
+
+struct DenyPid(u32);
+struct DenyAll;
+
+impl Rule for DenyPid {
+    fn hit(&amp;self, pid: u32) -&gt; bool {
+        pid == self.0
+    }
+}
+
+impl Rule for DenyAll {
+    fn hit(&amp;self, _: u32) -&gt; bool {
+        true
+    }
+}
+
+fn main() {
+    let mut v: Vec&lt;Box&lt;dyn Rule&gt;&gt; =
+        Vec::new();
+    v.push(Box::new(DenyPid(7)));
+    v.push(Box::new(DenyAll));
+    for r in &amp;v {
+        println!("{}", r.hit(3));
+    }
+    let a = size_of::&lt;&amp;DenyPid&gt;();
+    let b = size_of::&lt;&amp;dyn Rule&gt;();
+    println!("{a} {b}");
+}</code></pre>
+<p>Run it: on a 64-bit target the last line prints <code>8 16</code>. Here's a real difference from C++: the object carries no vptr. A <code>&amp;dyn Rule</code> is a <strong>fat pointer</strong>, a data pointer plus a vtable pointer, and <code>DenyPid</code> stays a bare <code>u32</code>. You pay for dynamic dispatch only where you ask for it.</p>
+<p class="formula">Know the type at compile time → <code>&lt;T: Trait&gt;</code> (static, inlined)<br>Mixed types at runtime → <code>dyn Trait</code> (vtable)</p>
+
+<h2><code>derive</code> and the orphan rule</h2>
+<p><code>#[derive(Debug, Clone, PartialEq)]</code> asks the compiler to write standard trait impls for you. <code>Debug</code> is what <code>{:?}</code> prints with. And one restriction: you can implement a trait for a type only if the trait or the type is defined in your crate. This is the <strong>orphan rule</strong>, which "ensures that other people's code can't break your code and vice versa"<sup><a href="#s1">1</a></sup>.</p>
+
+<h2>Practice</h2>
+<div class="quiz widget" data-quiz-id="0005">
+    <fieldset class="q" data-answer="2">
+        <legend>1.</legend>
+<pre class="code" id="t1" data-expect="E0046"><code>trait Rule {
+    fn name(&amp;self) -&gt; String;
+    fn hit(&amp;self, pid: u32) -&gt; bool;
+}
+
+struct DenyAll;
+
+impl Rule for DenyAll {
+    fn hit(&amp;self, _: u32) -&gt; bool {
+        true
+    }
+}
+
+fn main() {}</code></pre>
+        <div class="options"><button>Compiles and runs</button><button>Panics at runtime</button><button>Rejected by compiler</button></div>
+        <p class="why" hidden>E0046: <code>name</code> isn't implemented. A trait can give a method a default body, but this one doesn't, so every impl must provide it. <a class="play" data-play-src="t1">Run it ↗</a></p>
+    </fieldset>
+
+    <fieldset class="q" data-answer="0">
+        <legend>2.</legend>
+<pre class="code" id="t2" data-expect="E0599"><code>trait Rule {
+    fn hit(&amp;self) -&gt; bool;
+}
+
+fn run&lt;T&gt;(r: &amp;T) -&gt; bool {
+    r.hit()
+}
+
+fn main() {}</code></pre>
+        <div class="options"><button>Rejected by compiler</button><button>Compiles and runs</button><button>Panics at runtime</button></div>
+        <p class="why" hidden>E0599: no method <code>hit</code> on <code>&amp;T</code>. Rust rejects this even though nothing calls <code>run</code> yet, because the body may only use what the bounds promise. A C++ template would compile until someone instantiated it. <a class="play" data-play-src="t2">Run it ↗</a></p>
+    </fieldset>
+
+    <fieldset class="q" data-answer="1">
+        <legend>3. The fix for 2.</legend>
+<pre class="code" id="t3" data-expect="ok"><code>trait Rule {
+    fn hit(&amp;self) -&gt; bool;
+}
+
+struct DenyAll;
+
+impl Rule for DenyAll {
+    fn hit(&amp;self) -&gt; bool { true }
+}
+
+fn run&lt;T: Rule&gt;(r: &amp;T) -&gt; bool {
+    r.hit()
+}
+
+fn main() {
+    println!("{}", run(&amp;DenyAll));
+}</code></pre>
+        <div class="options"><button>Panics at runtime</button><button>Compiles and runs</button><button>Rejected by compiler</button></div>
+        <p class="why" hidden>The bound <code>T: Rule</code> promises <code>hit</code>, and <code>DenyAll</code> implements <code>Rule</code>. Prints <code>true</code>. <a class="play" data-play-src="t3">Run it ↗</a></p>
+    </fieldset>
+
+    <fieldset class="q" data-answer="0">
+        <legend>4. Both types implement <code>Rule</code>.</legend>
+<pre class="code" id="t4" data-expect="E0308"><code>trait Rule {}
+
+struct DenyPid(u32);
+struct DenyAll;
+
+impl Rule for DenyPid {}
+impl Rule for DenyAll {}
+
+fn main() {
+    let v = vec![
+        DenyPid(7),
+        DenyAll,
+    ];
+}</code></pre>
+        <div class="options"><button>Rejected by compiler</button><button>Panics at runtime</button><button>Compiles and runs</button></div>
+        <p class="why" hidden>E0308, mismatched types: a <code>Vec</code> holds one concrete type, and sharing a trait doesn't make two types the same. Use <code>Vec&lt;Box&lt;dyn Rule&gt;&gt;</code>. <a class="play" data-play-src="t4">Run it ↗</a></p>
+    </fieldset>
+
+    <fieldset class="q" data-answer="2">
+        <legend>5.</legend>
+<pre class="code" id="t5" data-expect="E0117"><code>use std::fmt;
+
+impl fmt::Display for Vec&lt;u8&gt; {
+    fn fmt(
+        &amp;self,
+        f: &amp;mut fmt::Formatter,
+    ) -&gt; fmt::Result {
+        write!(f, "{}B", self.len())
+    }
+}
+
+fn main() {}</code></pre>
+        <div class="options"><button>Panics at runtime</button><button>Compiles and runs</button><button>Rejected by compiler</button></div>
+        <p class="why" hidden>E0117, the orphan rule: <code>Display</code> and <code>Vec</code> both come from the standard library, not your crate. The usual workaround is a wrapper type you own, <code>struct Bytes(Vec&lt;u8&gt;)</code>, which you then implement <code>Display</code> for. <a class="play" data-play-src="t5">Run it ↗</a></p>
+    </fieldset>
+
+    <fieldset class="q" data-answer="1">
+        <legend>6.</legend>
+<pre class="code" id="t6" data-expect="ok"><code>#[derive(Debug, Clone, PartialEq)]
+struct Event {
+    pid: u32,
+    comm: String,
+}
+
+fn main() {
+    let a = Event {
+        pid: 7,
+        comm: String::from("sh"),
+    };
+    let b = a.clone();
+    println!("{:?} {}", b, a == b);
+}</code></pre>
+        <div class="options"><button>Rejected by compiler</button><button>Compiles and runs</button><button>Panics at runtime</button></div>
+        <p class="why" hidden>The derives provide <code>{:?}</code>, <code>.clone()</code> and <code>==</code>. Prints <code>Event { pid: 7, comm: "sh" } true</code>. Delete <code>Debug</code> from the derive and the <code>println!</code> fails with E0277. <a class="play" data-play-src="t6">Run it ↗</a></p>
+    </fieldset>
+    <p class="score" aria-live="polite"></p>
+</div>
+
+<div class="next">
+    <p><strong>Your win:</strong> you can define and implement a trait, write a bounded generic, choose between static dispatch and <code>dyn</code>, and read the errors when a bound is missing.</p>
+    <p><strong>Keep:</strong> <a href="../reference/cpp-to-rust.html">C++ → Rust cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../index.html">Curriculum</a></p>
+    <p><strong>Read next (primary source):</strong> the Book, <a href="https://doc.rust-lang.org/book/ch10-02-traits.html">"Defining Shared Behavior with Traits"</a> (about 20 min), then <a href="https://doc.rust-lang.org/book/ch18-02-trait-objects.html">"Using Trait Objects"</a>.</p>
+    <p><strong>Questions?</strong> Ask your teacher (Claude): "what's <code>impl Trait</code> in argument position?", "what are associated types?". That's the end of the core language. Tell me how lessons 1–5 went, and whether you'd like the bytes-and-slices lesson next or to jump to Aya.</p>
+</div>
+
+<hr>
+<h2>Sources</h2>
+<ol class="sources">
+    <li id="s1">The Rust Programming Language, <a href="https://doc.rust-lang.org/book/ch10-02-traits.html">ch. 10.2 "Defining Shared Behavior with Traits"</a>. Traits, trait bounds, the orphan rule.</li>
+    <li id="s2">The Rust Programming Language, <a href="https://doc.rust-lang.org/book/ch10-01-syntax.html">ch. 10.1 "Generic Data Types"</a>. The <code>largest</code> example, monomorphization, no runtime cost.</li>
+    <li id="s3">The Rust Programming Language, <a href="https://doc.rust-lang.org/book/ch18-02-trait-objects.html">ch. 18.2 "Using Trait Objects to Abstract over Shared Behavior"</a>. Static vs dynamic dispatch and its cost.</li>
+</ol>
+
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/playground.js"></script>
+</body>
+</html>

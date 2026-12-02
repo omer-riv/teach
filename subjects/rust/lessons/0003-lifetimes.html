@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3 · Lifetimes</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body data-subject="rust">
+<main>
+
+<p class="eyebrow"><a href="../index.html">Rust</a> · Lesson 3 · Part A · ~9 min</p>
+<h1>Lifetimes</h1>
+<p class="lede">A reference can't outlive what it points to. Lifetime annotations are how a function signature says which input its returned reference comes from.</p>
+
+<p class="mission"><strong>Why this matters to you.</strong> Parsing code is full of views into buffers: a header pointing into a packet, a name pointing into an event. In C++ a <code>string_view</code> that outlives its buffer is a silent dangling pointer. In Rust it's a compile error, and the struct's type says which buffer it depends on.</p>
+
+<h2>Warm-up: from earlier lessons</h2>
+<div class="quiz widget" data-quiz-id="0003-warmup">
+    <fieldset class="q" data-answer="1">
+        <legend>How many live <code>&amp;mut</code> borrows of one value can exist at once?</legend>
+        <div class="options"><button>Any number allowed</button><button>At most one</button><button>One per thread</button></div>
+        <p class="why" hidden>One <code>&amp;mut</code>, or any number of <code>&amp;</code>, never both.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="0">
+        <legend><code>fn f(s: String)</code>. After <code>f(x); f(x);</code> you get…</legend>
+        <div class="options"><button>Compile error: moved</button><button>Two calls, fine</button><button>A double free</button></div>
+        <p class="why" hidden>Passing by value moves. The first call takes <code>x</code>; the second is a use after move (E0382). Borrowing (<code>&amp;String</code>) fixes it.</p>
+    </fieldset>
+    <p class="score" aria-live="polite"></p>
+</div>
+
+<h2>The dangling reference</h2>
+<p class="code-label">C++: compiles (some compilers warn)</p>
+<pre class="code"><code>std::string_view name() {
+    std::string s = "init";
+    return s;  // view into a dead buffer
+}</code></pre>
+<p>Rust checks that every reference ends before the value it points to is dropped. The Book's example<sup><a href="#s1">1</a></sup>:</p>
+<pre class="code run" data-expect="E0597"><code>fn main() {
+    let r;
+    {
+        let x = 5;
+        r = &amp;x;
+    }  // x dropped here
+    println!("{r}");
+}</code></pre>
+<p class="code-label">rustc says (trimmed)</p>
+<pre class="code compiler"><code>error[E0597]: `x` does not live
+              long enough
+      r = &amp;x;
+          ^^ borrowed value does not
+             live long enough
+  }  // x dropped here
+  - `x` dropped here while still
+    borrowed
+  println!("{r}");
+             --- borrow later used here</code></pre>
+<p>The region a reference is valid for is its <strong>lifetime</strong>. Inside one function the compiler works all lifetimes out itself. You only write them where a signature has to say how references relate.</p>
+
+<h2>First, <code>&amp;str</code></h2>
+<p>A <strong><code>&amp;str</code></strong> (string slice) is a borrowed view into UTF-8 text: pointer plus length, like <code>std::string_view</code>. String literals are <code>&amp;str</code>, and a <code>&amp;String</code> converts to one automatically. So functions that only read text take <code>&amp;str</code>: they accept both.</p>
+
+<h2>When a signature needs a lifetime</h2>
+<p>This function returns one of two borrowed strings. Which one? The compiler won't read the body to find out. It checks callers against the signature alone, and the signature doesn't say.</p>
+<pre class="code run" data-expect="E0106"><code>fn longer(x: &amp;str, y: &amp;str) -> &amp;str {
+    if x.len() &gt; y.len() { x } else { y }
+}
+
+fn main() {
+    println!("{}", longer("ab", "c"));
+}</code></pre>
+<p>That's E0106, "missing lifetime specifier". Name a lifetime <code>'a</code> and tie the output to it<sup><a href="#s1">1</a></sup>:</p>
+<pre class="code run" data-expect="ok"><code>fn longer&lt;'a&gt;(
+    x: &amp;'a str,
+    y: &amp;'a str,
+) -&gt; &amp;'a str {
+    if x.len() &gt; y.len() { x } else { y }
+}
+
+fn main() {
+    println!("{}", longer("ab", "c"));
+}</code></pre>
+<p>Read it as: <em>the result is valid only while both <code>x</code> and <code>y</code> are</em>. At each call, the compiler takes <code>'a</code> to be the overlap of the two inputs, and checks the result isn't used past it.</p>
+<p class="formula">"Lifetime annotations don't change how long any of the references live."<sup><a href="#s1">1</a></sup></p>
+<p>They are constraints the compiler checks, not instructions. Nothing is kept alive longer, and there's no runtime cost.</p>
+
+<h2>Usually you write none: elision</h2>
+<p>Most signatures need no annotations, because the compiler fills them in by rule<sup><a href="#s1">1</a></sup>:</p>
+<ul>
+<li>Exactly one reference input? The output borrows from it. <code>fn first(s: &amp;str) -&gt; &amp;str</code> just works.</li>
+<li>A method with <code>&amp;self</code>? The output borrows from <code>self</code>.</li>
+</ul>
+<p>Two reference inputs and a reference output, as in <code>longer</code>, is the common case where you have to say.</p>
+
+<h2>Structs that hold references</h2>
+<p>A struct holding a reference needs a lifetime parameter, and an instance "can't outlive the reference it holds"<sup><a href="#s1">1</a></sup>. A zero-copy view into a buffer:</p>
+<pre class="code run" data-expect="ok"><code>struct Header&lt;'a&gt; {
+    magic: &amp;'a [u8],
+}
+
+fn main() {
+    let packet = vec![0x7f, b'E', b'L'];
+    let h = Header {
+        magic: &amp;packet[..2],
+    };
+    println!("{:?}", h.magic);
+}</code></pre>
+<p><code>Header&lt;'a&gt;</code> carries in its type the fact that it borrows from something. If <code>packet</code> were dropped while <code>h</code> was still in use, that would be E0597 again.</p>
+<p class="aside"><code>'static</code> is the lifetime that lasts for the whole program<sup><a href="#s1">1</a></sup>. String literals are <code>&amp;'static str</code>. When rustc suggests adding <code>'static</code> to fix an error, it's usually the wrong fix: return an owned value instead.</p>
+
+<h2>Practice: will it compile?</h2>
+<div class="quiz widget" data-quiz-id="0003">
+    <fieldset class="q" data-answer="1">
+        <legend>1.</legend>
+<pre class="code" id="l1" data-expect="ok"><code>fn first(s: &amp;str) -&gt; &amp;str {
+    &amp;s[..1]
+}
+
+fn main() {
+    println!("{}", first("hey"));
+}</code></pre>
+        <div class="options"><button>Borrow checker error</button><button>Compiles and runs</button><button>Crashes at runtime</button></div>
+        <p class="why" hidden>One reference input, so elision ties the output to it. <code>&amp;s[..1]</code> is a slice of the first byte. Prints <code>h</code>. <a class="play" data-play-src="l1">Run it ↗</a></p>
+    </fieldset>
+
+    <fieldset class="q" data-answer="0">
+        <legend>2.</legend>
+<pre class="code" id="l2" data-expect="E0106"><code>fn pick(a: &amp;str, b: &amp;str) -&gt; &amp;str {
+    a
+}
+
+fn main() {
+    println!("{}", pick("x", "y"));
+}</code></pre>
+        <div class="options"><button>Borrow checker error</button><button>Compiles and runs</button><button>Crashes at runtime</button></div>
+        <p class="why" hidden>E0106: two reference inputs, so elision can't choose. The body returns <code>a</code>, but the compiler goes by the signature. Write <code>fn pick&lt;'a&gt;(a: &amp;'a str, b: &amp;str) -&gt; &amp;'a str</code>. <a class="play" data-play-src="l2">Run it ↗</a></p>
+    </fieldset>
+
+    <fieldset class="q" data-answer="2">
+        <legend>3. <code>pick</code> returns <code>x</code>, but its signature ties the result to both inputs.</legend>
+<pre class="code" id="l3" data-expect="E0597"><code>fn pick&lt;'a&gt;(
+    x: &amp;'a str,
+    _y: &amp;'a str,
+) -&gt; &amp;'a str {
+    x
+}
+
+fn main() {
+    let a = String::from("long");
+    let r;
+    {
+        let b = String::from("b");
+        r = pick(&amp;a, &amp;b);
+    }
+    println!("{r}");
+}</code></pre>
+        <div class="options"><button>Compiles and runs</button><button>Crashes at runtime</button><button>Borrow checker error</button></div>
+        <p class="why" hidden>E0597: <code>b</code> doesn't live long enough. The signature says <code>r</code> may borrow from <code>b</code>, and callers are checked against the signature, never the body. If the result only ever comes from <code>x</code>, put <code>'a</code> on <code>x</code> alone. <a class="play" data-play-src="l3">Run it ↗</a></p>
+    </fieldset>
+
+    <fieldset class="q" data-answer="1">
+        <legend>4.</legend>
+<pre class="code" id="l4" data-expect="E0515"><code>fn make&lt;'a&gt;() -&gt; &amp;'a String {
+    let s = String::from("hi");
+    &amp;s
+}
+
+fn main() {
+    println!("{}", make());
+}</code></pre>
+        <div class="options"><button>Compiles and runs</button><button>Borrow checker error</button><button>Crashes at runtime</button></div>
+        <p class="why" hidden>E0515: cannot return a reference to a local variable. <code>s</code> is dropped when <code>make</code> returns, and no annotation can change that. <a class="play" data-play-src="l4">Run it ↗</a></p>
+    </fieldset>
+
+    <fieldset class="q" data-answer="0">
+        <legend>5. The fix for 4.</legend>
+<pre class="code" id="l5" data-expect="ok"><code>fn make() -&gt; String {
+    let s = String::from("hi");
+    s
+}
+
+fn main() {
+    println!("{}", make());
+}</code></pre>
+        <div class="options"><button>Compiles and runs</button><button>Borrow checker error</button><button>Crashes at runtime</button></div>
+        <p class="why" hidden>Return the owned value: it moves out to the caller, just pointer, length and capacity. When a function creates the data, return it owned. <a class="play" data-play-src="l5">Run it ↗</a></p>
+    </fieldset>
+
+    <fieldset class="q" data-answer="2">
+        <legend>6.</legend>
+<pre class="code" id="l6" data-expect="E0597"><code>struct View&lt;'a&gt; {
+    text: &amp;'a str,
+}
+
+fn main() {
+    let v;
+    {
+        let s = String::from("hi");
+        v = View { text: &amp;s };
+    }
+    println!("{}", v.text);
+}</code></pre>
+        <div class="options"><button>Crashes at runtime</button><button>Compiles and runs</button><button>Borrow checker error</button></div>
+        <p class="why" hidden>E0597: <code>View&lt;'a&gt;</code> can't outlive the <code>String</code> it borrows from, and <code>s</code> is dropped at the inner brace. <a class="play" data-play-src="l6">Run it ↗</a></p>
+    </fieldset>
+    <p class="score" aria-live="polite"></p>
+</div>
+
+<div class="next">
+    <p><strong>Your win:</strong> you can read <code>&lt;'a&gt;</code> in a signature as "the output borrows from these inputs", know when you have to write it, and reach for an owned return value when a borrow can't work.</p>
+    <p><strong>Keep:</strong> <a href="../reference/cpp-to-rust.html">C++ → Rust cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../index.html">Curriculum</a></p>
+    <p><strong>Read next (primary source):</strong> the Book, <a href="https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html">"Validating References with Lifetimes"</a> (about 20 min; the elision rules section is the part to keep).</p>
+    <p><strong>Questions?</strong> Ask your teacher (Claude): "what's a lifetime bound like <code>T: 'a</code>?", "why does rustc suggest <code>'static</code>?". Next: <a href="0004-enums-option-result.html">enums, <code>Option</code> and <code>Result</code></a>.</p>
+</div>
+
+<hr>
+<h2>Sources</h2>
+<ol class="sources">
+    <li id="s1">The Rust Programming Language, <a href="https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html">ch. 10.3 "Validating References with Lifetimes"</a>. Dangling references, annotations, elision rules, structs holding references, <code>'static</code>.</li>
+</ol>
+
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/playground.js"></script>
+</body>
+</html>

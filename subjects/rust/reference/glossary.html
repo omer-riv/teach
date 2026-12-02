@@ -30,6 +30,57 @@
 
 <dt>E0382</dt>
 <dd>The compiler error for using a value after it has been moved ("use of moved value" / "borrow of moved value"). <a href="../lessons/0001-moves-are-destructive.html">L1</a></dd>
+
+<dt>Borrow (reference)</dt>
+<dd>Using a value through <code>&amp;T</code> (shared) or <code>&amp;mut T</code> (exclusive) without taking ownership. A borrow ends at its last use. <a href="../lessons/0002-borrowing.html">L2</a></dd>
+
+<dt>Aliasing XOR mutation</dt>
+<dd>The borrow rule: at any time, either one <code>&amp;mut</code> or any number of <code>&amp;</code> to a value, never both. <a href="../lessons/0002-borrowing.html">L2</a></dd>
+
+<dt>Lifetime</dt>
+<dd>The region of code a reference is valid for. An annotation like <code>'a</code> relates lifetimes in a signature; it never changes how long a value lives. <a href="../lessons/0003-lifetimes.html">L3</a></dd>
+
+<dt>Lifetime elision</dt>
+<dd>The rules that fill in lifetimes when you omit them: one reference input, or <code>&amp;self</code>, gives the output its lifetime. <a href="../lessons/0003-lifetimes.html">L3</a></dd>
+
+<dt><code>&amp;str</code> (string slice)</dt>
+<dd>A borrowed view into UTF-8 text, pointer plus length. String literals are <code>&amp;'static str</code>. <em>Avoid:</em> "string view". <a href="../lessons/0003-lifetimes.html">L3</a></dd>
+
+<dt><code>'static</code></dt>
+<dd>The lifetime that lasts for the whole program. <a href="../lessons/0003-lifetimes.html">L3</a></dd>
+
+<dt>Enum</dt>
+<dd>A type that is one of several variants, each with its own data: a tagged union. <a href="../lessons/0004-enums-option-result.html">L4</a></dd>
+
+<dt>Exhaustive match</dt>
+<dd>A <code>match</code> must cover every variant, or it doesn't compile (E0004). <a href="../lessons/0004-enums-option-result.html">L4</a></dd>
+
+<dt><code>Option&lt;T&gt;</code></dt>
+<dd><code>Some(T)</code> or <code>None</code>: Rust's replacement for null. <a href="../lessons/0004-enums-option-result.html">L4</a></dd>
+
+<dt><code>Result&lt;T, E&gt;</code></dt>
+<dd><code>Ok(T)</code> or <code>Err(E)</code>: the return type of an operation that can fail. Rust has no exceptions. <a href="../lessons/0004-enums-option-result.html">L4</a></dd>
+
+<dt><code>?</code> operator</dt>
+<dd>Unwraps an <code>Ok</code>/<code>Some</code>, or returns the <code>Err</code>/<code>None</code> from the current function, converting the error via <code>From</code>. <a href="../lessons/0004-enums-option-result.html">L4</a></dd>
+
+<dt>Panic</dt>
+<dd>An unrecoverable error that stops the thread, e.g. an out-of-bounds index or <code>.unwrap()</code> on <code>None</code>. Not allowed in eBPF code. <a href="../lessons/0004-enums-option-result.html">L4</a></dd>
+
+<dt>Trait</dt>
+<dd>A named set of methods a type can implement, like an interface. <em>Avoid:</em> "interface", "base class". <a href="../lessons/0005-traits-and-generics.html">L5</a></dd>
+
+<dt>Trait bound</dt>
+<dd>A requirement on a generic parameter, <code>T: Rule</code>; the generic body may use only what its bounds promise. <a href="../lessons/0005-traits-and-generics.html">L5</a></dd>
+
+<dt>Monomorphization</dt>
+<dd>Compiling a generic into one specialised copy per concrete type, as with C++ templates. Gives static dispatch. <a href="../lessons/0005-traits-and-generics.html">L5</a></dd>
+
+<dt>Trait object (<code>dyn Trait</code>)</dt>
+<dd>A value of unknown concrete type used through a fat pointer (data pointer + vtable pointer). Gives dynamic dispatch. <a href="../lessons/0005-traits-and-generics.html">L5</a></dd>
+
+<dt>Orphan rule</dt>
+<dd>You may implement a trait for a type only if the trait or the type is defined in your crate (E0117). <a href="../lessons/0005-traits-and-generics.html">L5</a></dd>
 </dl>
 </main>
 </body>

@@ -14,8 +14,8 @@
   The alternative: a Rust wrapper around C libbpf. Use for: comparison if the user's team is on libbpf.
 - [The Rustonomicon](https://doc.rust-lang.org/nomicon/)
   The official guide to unsafe Rust. Use for: lesson A7 and any FFI work.
-- [cppreference: `std::move`](https://en.cppreference.com/w/cpp/utility/move)
-  The C++ side of the contrast (moved-from objects are "valid but unspecified").
+- [C++ working draft (eel.is/c++draft)](https://eel.is/c++draft/)
+  The C++ side of each contrast, e.g. [lib.types.movedfrom] (moved-from = "valid but unspecified") and [vector.modifiers] (reallocation invalidates references). cppreference refuses automated fetches, so cite the draft.
 - [Rust Playground](https://play.rust-lang.org/)
   Runs real Rust in a phone browser. Every lesson snippet links here.
 
@@ -30,4 +30,3 @@
 
 ## Gaps
 - A trusted, current source on eBPF-based virtual patching / exploit mitigation (waiting on what the user's product does).
-- The Comprehensive Rust page comparing Rust and C++ moves: URL not yet confirmed.

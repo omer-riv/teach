@@ -35,7 +35,7 @@ std::cout &lt;&lt; a.size();</code></pre>
 </div>
 
 <h2>The same code in Rust</h2>
-<pre class="code run"><code>fn main() {
+<pre class="code run" data-expect="E0382"><code>fn main() {
     let key = String::from("secret");
     let stash = key;
     println!("{key} {stash}");
@@ -67,7 +67,7 @@ std::cout &lt;&lt; a.size();</code></pre>
 <li>When the owner goes out of scope, the value is <strong>dropped</strong>: its destructor runs, like RAII.</li>
 </ul>
 <p>Passing by value to a function moves too. Think of every non-trivial Rust value as behaving like a <code>std::unique_ptr</code> passed by value, but with the compiler refusing any later use of the original.</p>
-<pre class="code run"><code>fn consume(s: String) {
+<pre class="code run" data-expect="ok"><code>fn consume(s: String) {
     println!("got {s}");
 } // s dropped here: buffer freed
 
@@ -85,7 +85,7 @@ fn main() {
 <li><strong>A type with a destructor can't be <code>Copy</code>.</strong> "Any type implementing <code>Drop</code> can't be <code>Copy</code>"<sup><a href="#s2">2</a></sup> (error E0184). A file-descriptor wrapper that closes on drop will always move.</li>
 </ul>
 <p>Want a real deep copy? Ask for it with <strong><code>.clone()</code></strong>, the closest thing to calling a copy constructor. It's always explicit, so expensive copies are visible in code review<sup><a href="#s1">1</a></sup>.</p>
-<pre class="code run"><code>fn main() {
+<pre class="code run" data-expect="ok"><code>fn main() {
     let a = String::from("hi");
     let b = a.clone(); // new heap buffer
     println!("{a} {b}"); // both valid
@@ -96,7 +96,7 @@ fn main() {
 <div class="quiz widget" data-quiz-id="0001">
     <fieldset class="q" data-answer="2">
         <legend>1.</legend>
-<pre class="code" id="q1"><code>fn main() {
+<pre class="code" id="q1" data-expect="E0382"><code>fn main() {
     let name = String::from("bpf");
     let list = vec![name];
     println!("{name}");
@@ -111,7 +111,7 @@ fn main() {
 
     <fieldset class="q" data-answer="0">
         <legend>2.</legend>
-<pre class="code" id="q2"><code>fn main() {
+<pre class="code" id="q2" data-expect="ok"><code>fn main() {
     let a = 42;
     let b = a;
     println!("{a} {b}");
@@ -126,7 +126,7 @@ fn main() {
 
     <fieldset class="q" data-answer="1">
         <legend>3.</legend>
-<pre class="code" id="q3"><code>fn shout(s: String) {
+<pre class="code" id="q3" data-expect="E0382"><code>fn shout(s: String) {
     println!("{s}!");
 }
 
@@ -145,7 +145,7 @@ fn main() {
 
     <fieldset class="q" data-answer="0">
         <legend>4.</legend>
-<pre class="code" id="q4"><code>struct Pid(u32);
+<pre class="code" id="q4" data-expect="E0382"><code>struct Pid(u32);
 
 fn main() {
     let a = Pid(7);
@@ -162,7 +162,7 @@ fn main() {
 
     <fieldset class="q" data-answer="2">
         <legend>5.</legend>
-<pre class="code" id="q5"><code>fn main() {
+<pre class="code" id="q5" data-expect="ok"><code>fn main() {
     let mut a = String::from("hi");
     let b = a;
     a = String::from("new");
@@ -178,7 +178,7 @@ fn main() {
 
     <fieldset class="q" data-answer="1">
         <legend>6.</legend>
-<pre class="code" id="q6"><code>fn main() {
+<pre class="code" id="q6" data-expect="E0382"><code>fn main() {
     let s = String::from("x");
     for _ in 0..2 {
         drop(s);
@@ -198,7 +198,7 @@ fn main() {
     <p><strong>Your win:</strong> you can look at Rust code and say which lines move, which copy, and which the compiler will reject, and you know the C++ habit it replaces.</p>
     <p><strong>Keep:</strong> <a href="../reference/cpp-to-rust.html">C++ → Rust cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../index.html">Curriculum</a></p>
     <p><strong>Read next (primary source):</strong> the Book, <a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html">"What is Ownership?"</a> (about 15 min). Skim the stack/heap part, which you know, and read "Variables and Data Interacting with Move" closely.</p>
-    <p><strong>Questions?</strong> Ask your teacher (Claude): "how does Rust know where to drop?", "what about <code>Rc</code>?". Tell me how the quiz went, too. Next up: borrowing, the fix for question 3.</p>
+    <p><strong>Questions?</strong> Ask your teacher (Claude): "how does Rust know where to drop?", "what about <code>Rc</code>?". Tell me how the quiz went, too. Next: <a href="0002-borrowing.html">borrowing</a>, the fix for question 3.</p>
 </div>
 
 <hr>
@@ -206,7 +206,7 @@ fn main() {
 <ol class="sources">
     <li id="s1">The Rust Programming Language, <a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html">ch. 4.1 "What is Ownership?"</a>. Ownership rules, moves, Copy types, clone, functions.</li>
     <li id="s2">Rust standard library, <a href="https://doc.rust-lang.org/std/marker/trait.Copy.html">trait <code>Copy</code></a>. "Always a simple bit-wise copy", not overloadable; Drop types can't be Copy.</li>
-    <li id="s3">cppreference, <a href="https://en.cppreference.com/w/cpp/utility/move"><code>std::move</code></a>. Moved-from standard library objects are valid but unspecified.</li>
+    <li id="s3">C++ working draft, <a href="https://eel.is/c++draft/lib.types.movedfrom">[lib.types.movedfrom]</a>: "moved-from objects shall be placed in a valid but unspecified state".</li>
 </ol>
 
 </main>

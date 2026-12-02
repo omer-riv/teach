@@ -4,15 +4,15 @@
 - Lots of C and C++ experience. Explain Rust by contrast with C++ (move semantics, RAII, templates, UB). Don't explain pointers, the heap, or systems basics.
 - Wants Rust for work: eBPF and "exploit patching" in a security product. Still to ask: what exploit patching means in their product (virtual patching with eBPF hooks? hot-patching binaries? fixing vulnerable code?), how much eBPF they already know, and whether the team uses Aya or libbpf-rs.
 - Studies on a phone in 5–10 minute sessions; has a laptop for occasional hands-on sessions.
-- Every code snippet in a lesson is checked with the local `rustc` (edition 2024) before publishing, and gets a "Run in Playground" link (assets/playground.js).
+- Every Rust snippet carries `data-expect="ok|panic|E0xxx"` and is checked with `node scripts/check-rust-snippets.mjs` (needs rustc) before publishing. Snippets get "Run in Playground" links (assets/playground.js). Keep code lines ≤ ~37 characters so they fit a phone without scrolling.
 
 ## Curriculum (mirrors index.html; update both together)
 Part A: Rust for a C++ programmer (phone)
 - A1 Moves are destructive: move, Copy, clone, drop  ← lesson 0001
-- A2 Borrowing: &T and &mut T, aliasing XOR mutation
-- A3 Lifetimes: why dangling references don't compile
-- A4 Enums, Option, Result, match, `?`: no null, no exceptions
-- A5 Traits and generics vs templates and virtual functions
+- A2 Borrowing: &T and &mut T, aliasing XOR mutation  ← lesson 0002
+- A3 Lifetimes: dangling refs, 'a, elision, structs with refs, &str  ← lesson 0003
+- A4 Enums, Option, Result, match, `?`, panics  ← lesson 0004
+- A5 Traits, bounds, monomorphization, dyn/fat pointers, derive, orphan rule  ← lesson 0005
 - A6 Bytes and slices: parsing untrusted input without out-of-bounds reads
 - A7 unsafe, raw pointers and FFI: the safety contract
 - A8 Cargo, crates, modules, features
@@ -29,3 +29,4 @@ Part C: Exploit patching
 
 ## Session log
 - 2026-12-02: Mission interview (work: eBPF + exploit patching; phone + laptop; 5–10 min). Published lesson 0001 (moves). Ask how the quiz went.
+- 2026-12-02: User asked for the first 5 lessons. Published 0002–0005 (borrowing, lifetimes, enums/Option/Result, traits/generics), each with a spaced warm-up from earlier lessons. No feedback yet on any lesson, and the questions about exploit patching / eBPF depth / Aya are still open.
