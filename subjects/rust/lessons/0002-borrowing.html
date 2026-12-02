@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2 · Borrowing</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body data-subject="rust">
+<main>
+
+<p class="eyebrow"><a href="../index.html">Rust</a> · Lesson 2 · Part A · ~9 min</p>
+<h1>Borrowing</h1>
+<p class="lede">References let you use a value without taking it. One rule governs them: many readers or one writer, never both at once.</p>
+
+<p class="mission"><strong>Why this matters to you.</strong> The C++ bug in this lesson, a reference into a vector that gets reallocated, is a textbook use-after-free. In safe Rust it's a compile error. Most "fighting the borrow checker" is this one rule, so learn to see it and the fights stop.</p>
+
+<h2>Warm-up: from last time</h2>
+<div class="quiz widget" data-quiz-id="0002-warmup">
+    <fieldset class="q" data-answer="2">
+        <legend><code>a</code> is a <code>String</code>. After <code>let b = a;</code>, the name <code>a</code> is…</legend>
+        <div class="options"><button>Empty but usable</button><button>A shallow copy</button><button>Unusable until reassigned</button></div>
+        <p class="why" hidden>The value moved to <code>b</code>. <code>a</code> has no moved-from state; it's dead until you assign it a new value.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="1">
+        <legend>Which of these types is <code>Copy</code>?</legend>
+        <div class="options"><button><code>String</code></button><button><code>(u32, bool)</code></button><button><code>Vec&lt;u8&gt;</code></button><button><code>Box&lt;i32&gt;</code></button></div>
+        <p class="why" hidden>A tuple is <code>Copy</code> when all its parts are. The other three own heap memory, so they move.</p>
+    </fieldset>
+    <p class="score" aria-live="polite"></p>
+</div>
+
+<h2>Lend, don't give</h2>
+<p>Lesson 1's question 3 failed because <code>shout</code> took the <code>String</code> by value and ate it. Take a <strong>reference</strong> instead: <code>&amp;String</code> in the signature, <code>&amp;msg</code> at the call. This is called <strong>borrowing</strong><sup><a href="#s1">1</a></sup>. The caller keeps ownership; nothing is dropped when <code>shout</code> returns.</p>
+<pre class="code run" data-expect="ok"><code>fn shout(s: &amp;String) {
+    println!("{s}!");
+}
+
+fn main() {
+    let msg = String::from("hi");
+    shout(&amp;msg);
+    shout(&amp;msg); // fine: only lent
+}</code></pre>
+<p>To change a borrowed value, borrow it mutably: <code>&amp;mut</code> on both sides, and the variable itself must be <code>mut</code>.</p>
+<pre class="code run" data-expect="ok"><code>fn add_bang(s: &amp;mut String) {
+    s.push('!');
+}
+
+fn main() {
+    let mut msg = String::from("hi");
+    add_bang(&amp;mut msg);
+    println!("{msg}");
+}</code></pre>
+<p class="aside">C++ mapping: <code>&amp;T</code> ≈ <code>const T&amp;</code>, <code>&amp;mut T</code> ≈ <code>T&amp;</code>. The calls are explicit, though: you write <code>&amp;msg</code>, so you can see a borrow at the call site. (Idiomatic code takes <code>&amp;str</code> rather than <code>&amp;String</code>; that's lesson 3.)</p>
+
+<h2>The rule</h2>
+<p>The Book's rules of references<sup><a href="#s1">1</a></sup>:</p>
+<p class="formula">At any given time: either one <code>&amp;mut</code>, or any number of <code>&amp;</code>.<br>References must always be valid.</p>
+<p>Shared <em>or</em> mutable, never both. People call it <strong>aliasing XOR mutation</strong>. While anyone holds a <code>&amp;</code>, nobody can write, not even the owner. While someone holds the <code>&amp;mut</code>, it's the only way in. Across threads, that's exactly the condition for a data race, so Rust rejects data races at compile time<sup><a href="#s1">1</a></sup>.</p>
+
+<h2>The bug it kills</h2>
+<p class="code-label">C++: compiles</p>
+<pre class="code"><code>std::vector&lt;int&gt; v = {1, 2, 3};
+int&amp; first = v[0];
+v.push_back(4);  // may reallocate
+std::cout &lt;&lt; first; // dangling</code></pre>
+<p>If <code>push_back</code> needs more capacity it reallocates, and every reference into the old buffer dangles<sup><a href="#s3">3</a></sup>. The Book uses exactly this example<sup><a href="#s2">2</a></sup>:</p>
+<pre class="code run" data-expect="E0502"><code>fn main() {
+    let mut v = vec![1, 2, 3];
+    let first = &amp;v[0];
+    v.push(4);
+    println!("{first}");
+}</code></pre>
+<p class="code-label">rustc says (trimmed)</p>
+<pre class="code compiler"><code>error[E0502]: cannot borrow `v` as
+  mutable because it is also borrowed
+  as immutable
+  let first = &amp;v[0];
+               - immutable borrow
+                 occurs here
+  v.push(4);
+  ^^^^^^^^^ mutable borrow occurs here
+  println!("{first}");
+             ------- immutable borrow
+                     later used here</code></pre>
+<p><code>push</code> takes <code>&amp;mut self</code>, and <code>first</code> is a live <code>&amp;</code>. Both at once breaks the rule. The compiler doesn't know whether this <code>push</code> would reallocate, and it doesn't need to.</p>
+
+<h2>A borrow ends at its last use</h2>
+<p>Not at the closing brace. "A reference's scope starts from where it is introduced and continues through the last time that reference is used"<sup><a href="#s1">1</a></sup>. So this is fine:</p>
+<pre class="code run" data-expect="ok"><code>fn main() {
+    let mut s = String::from("a");
+    let r = &amp;s;
+    println!("{r}"); // last use of r
+    s.push('b');     // r is gone: ok
+    println!("{s}");
+}</code></pre>
+<p>Swap the last two lines of the <code>vec</code> example (print <code>first</code>, then <code>push</code>) and it compiles too. A common borrow-checker fix is just reordering: finish with the reference before you mutate.</p>
+
+<h2>Practice: will it compile?</h2>
+<div class="quiz widget" data-quiz-id="0002">
+    <fieldset class="q" data-answer="0">
+        <legend>1.</legend>
+<pre class="code" id="b1" data-expect="ok"><code>fn main() {
+    let s = String::from("hi");
+    let a = &amp;s;
+    let b = &amp;s;
+    println!("{a} {b}");
+}</code></pre>
+        <div class="options"><button>Compiles and runs</button><button>Borrow checker error</button><button>Crashes at runtime</button></div>
+        <p class="why" hidden>Any number of shared borrows is fine: nobody writes. <a class="play" data-play-src="b1">Run it ↗</a></p>
+    </fieldset>
+
+    <fieldset class="q" data-answer="1">
+        <legend>2.</legend>
+<pre class="code" id="b2" data-expect="E0499"><code>fn main() {
+    let mut s = String::from("hi");
+    let a = &amp;mut s;
+    let b = &amp;mut s;
+    a.push('!');
+    b.push('?');
+}</code></pre>
+        <div class="options"><button>Crashes at runtime</button><button>Borrow checker error</button><button>Compiles and runs</button></div>
+        <p class="why" hidden>Two live <code>&amp;mut</code> to one value: E0499. <code>a</code> is still used after <code>b</code> is created, so their borrows overlap. <a class="play" data-play-src="b2">Run it ↗</a></p>
+    </fieldset>
+
+    <fieldset class="q" data-answer="2">
+        <legend>3. Same as 2, with the lines reordered.</legend>
+<pre class="code" id="b3" data-expect="ok"><code>fn main() {
+    let mut s = String::from("hi");
+    let a = &amp;mut s;
+    a.push('!');
+    let b = &amp;mut s;
+    b.push('?');
+    println!("{s}");
+}</code></pre>
+        <div class="options"><button>Borrow checker error</button><button>Crashes at runtime</button><button>Compiles and runs</button></div>
+        <p class="why" hidden><code>a</code>'s last use comes before <code>b</code> is created, so the two borrows never overlap. Prints <code>hi!?</code>. <a class="play" data-play-src="b3">Run it ↗</a></p>
+    </fieldset>
+
+    <fieldset class="q" data-answer="1">
+        <legend>4.</legend>
+<pre class="code" id="b4" data-expect="E0596"><code>fn grow(s: &amp;String) {
+    s.push('!');
+}
+
+fn main() {
+    let mut s = String::from("hi");
+    grow(&amp;s);
+}</code></pre>
+        <div class="options"><button>Compiles and runs</button><button>Borrow checker error</button><button>Crashes at runtime</button></div>
+        <p class="why" hidden>A shared <code>&amp;String</code> can't be used to write (E0596), even though the owner is <code>mut</code>. <code>grow</code> needs <code>&amp;mut String</code>, called with <code>&amp;mut s</code>. <a class="play" data-play-src="b4">Run it ↗</a></p>
+    </fieldset>
+
+    <fieldset class="q" data-answer="0">
+        <legend>5.</legend>
+<pre class="code" id="b5" data-expect="E0502"><code>fn main() {
+    let mut v = vec![1, 2];
+    for x in &amp;v {
+        v.push(*x);
+    }
+}</code></pre>
+        <div class="options"><button>Borrow checker error</button><button>Compiles and runs</button><button>Crashes at runtime</button></div>
+        <p class="why" hidden>The loop holds a <code>&amp;v</code> for its whole run, and <code>push</code> needs <code>&amp;mut v</code>. It's C++ iterator invalidation, caught at compile time. (<code>*x</code> reads the <code>i32</code> behind the reference.) <a class="play" data-play-src="b5">Run it ↗</a></p>
+    </fieldset>
+
+    <fieldset class="q" data-answer="2">
+        <legend>6.</legend>
+<pre class="code" id="b6" data-expect="E0505"><code>fn main() {
+    let s = String::from("hi");
+    let r = &amp;s;
+    let t = s;
+    println!("{r}");
+}</code></pre>
+        <div class="options"><button>Compiles and runs</button><button>Crashes at runtime</button><button>Borrow checker error</button></div>
+        <p class="why" hidden>You can't move a value while it's borrowed (E0505): <code>r</code> would point at a <code>String</code> whose owner just changed. Moves and borrows follow the same rule. <a class="play" data-play-src="b6">Run it ↗</a></p>
+    </fieldset>
+    <p class="score" aria-live="polite"></p>
+</div>
+
+<div class="next">
+    <p><strong>Your win:</strong> you can spot overlapping borrows, explain why the compiler rejects them, and usually fix them by reordering or by choosing <code>&amp;</code> vs <code>&amp;mut</code>.</p>
+    <p><strong>Keep:</strong> <a href="../reference/cpp-to-rust.html">C++ → Rust cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../index.html">Curriculum</a></p>
+    <p><strong>Read next (primary source):</strong> the Book, <a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html">"References and Borrowing"</a> (about 10 min).</p>
+    <p><strong>Questions?</strong> Ask your teacher (Claude): "how do two threads share data then?", "what's <code>RefCell</code>?". Next: <a href="0003-lifetimes.html">lifetimes</a>, the "references must always be valid" half of the rule.</p>
+</div>
+
+<hr>
+<h2>Sources</h2>
+<ol class="sources">
+    <li id="s1">The Rust Programming Language, <a href="https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html">ch. 4.2 "References and Borrowing"</a>. The rules of references, data races, where a borrow ends.</li>
+    <li id="s2">The Rust Programming Language, <a href="https://doc.rust-lang.org/book/ch08-01-vectors.html">ch. 8.1 "Storing Lists of Values with Vectors"</a>. The <code>first = &amp;v[0]</code> then <code>push</code> example.</li>
+    <li id="s3">C++ working draft, <a href="https://eel.is/c++draft/vector.modifiers">[vector.modifiers]</a>. Reallocation invalidates references, pointers and iterators.</li>
+</ol>
+
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/playground.js"></script>
+</body>
+</html>

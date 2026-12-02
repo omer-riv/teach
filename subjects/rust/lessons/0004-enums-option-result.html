@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4 · Enums, Option and Result</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body data-subject="rust">
+<main>
+
+<p class="eyebrow"><a href="../index.html">Rust</a> · Lesson 4 · Part A · ~9 min</p>
+<h1>Enums, <code>Option</code> and <code>Result</code></h1>
+<p class="lede">Rust has no null and no exceptions. It uses enums that carry data, plus a <code>match</code> that must handle every case.</p>
+
+<p class="mission"><strong>Why this matters to you.</strong> A security agent lives on "this might not be there" (a process that already exited) and "this might fail" (malformed input). Rust puts both in the return type, so forgetting a case is a compile error, not a crash in the field. And eBPF code in Rust can't panic at all, so you'll handle these values explicitly there.</p>
+
+<h2>Warm-up: from earlier lessons</h2>
+<div class="quiz widget" data-quiz-id="0004-warmup">
+    <fieldset class="q" data-answer="2">
+        <legend><code>let first = &amp;v[0]; v.push(4);</code> then use <code>first</code>. Rust…</legend>
+        <div class="options"><button>Copies the element</button><button>Panics at runtime</button><button>Rejects at compile</button></div>
+        <p class="why" hidden>E0502: <code>push</code> needs <code>&amp;mut v</code> while <code>first</code> is a live <code>&amp;</code>. The same code in C++ is a potential use-after-free.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="0">
+        <legend>In <code>fn f&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str</code>, <code>'a</code>…</legend>
+        <div class="options"><button>Ties output to inputs</button><button>Keeps inputs alive longer</button><button>Moves inputs to heap</button></div>
+        <p class="why" hidden>Annotations are constraints: the result is valid only while both inputs are. They never change how long anything lives.</p>
+    </fieldset>
+    <p class="score" aria-live="polite"></p>
+</div>
+
+<h2>Enums carry data</h2>
+<p>A Rust <code>enum</code> is a tagged union: each variant can hold its own fields, and the tag is managed for you. It's <code>std::variant</code> built into the language, with far better ergonomics.</p>
+<pre class="code run" data-expect="ok"><code>enum Event {
+    Exec(u32),
+    Open(u32, String),
+    Exit(i32),
+}
+
+fn show(e: &amp;Event) {
+    match e {
+        Event::Exec(pid) =&gt;
+            println!("exec {pid}"),
+        Event::Open(pid, p) =&gt;
+            println!("{pid} {p}"),
+        Event::Exit(code) =&gt;
+            println!("exit {code}"),
+    }
+}
+
+fn main() {
+    let p = String::from("/tmp/x");
+    show(&amp;Event::Open(7, p));
+}</code></pre>
+<p><code>match</code> picks the variant and binds its fields. "Matches in Rust are exhaustive"<sup><a href="#s2">2</a></sup>: add a <code>Kill</code> variant tomorrow, and every <code>match</code> that doesn't handle it stops compiling (E0004). A C++ <code>switch</code> over an enum only warns about a missing case (<code>-Wswitch</code>), and a <code>default:</code> silences even that. A catch-all arm <code>_ =&gt; …</code> opts out, so use it deliberately.</p>
+
+<h2><code>Option</code>: no null</h2>
+<p>"Rust doesn't have the null feature that many other languages have"<sup><a href="#s1">1</a></sup>. A value that might be absent has type <code>Option&lt;T&gt;</code>, which is just an enum: <code>Some(T)</code> or <code>None</code>. <code>Option&lt;T&gt;</code> and <code>T</code> are different types, so you can't use one as if it were the other<sup><a href="#s1">1</a></sup>. You have to look inside first.</p>
+<pre class="code run" data-expect="ok"><code>fn main() {
+    let v = vec![10, 20, 30];
+    match v.get(5) {
+        Some(x) =&gt; println!("got {x}"),
+        None =&gt; println!("no index 5"),
+    }
+    if let Some(x) = v.get(1) {
+        println!("index 1 is {x}");
+    }
+}</code></pre>
+<p>Compare <code>v[5]</code>, which panics: it stops the program on an out-of-bounds index instead of reading past the buffer. <code>v.get(5)</code> returns <code>None</code> instead<sup><a href="#s4">4</a></sup>. <code>if let</code> is a one-arm <code>match</code> for when you only care about one case.</p>
+
+<h2><code>Result</code> and <code>?</code>: no exceptions</h2>
+<p>"Rust doesn't have exceptions"<sup><a href="#s3">3</a></sup>. An operation that can fail returns <code>Result&lt;T, E&gt;</code>: <code>Ok(T)</code> or <code>Err(E)</code>. The <code>?</code> operator unwraps an <code>Ok</code>, or returns the <code>Err</code> from the current function straight away, converting the error type via <code>From</code> if needed<sup><a href="#s5">5</a></sup>. You get early returns that are visible in the code, rather than invisible stack unwinding.</p>
+<pre class="code run" data-expect="ok"><code>use std::num::ParseIntError;
+
+fn port(s: &amp;str)
+    -&gt; Result&lt;u16, ParseIntError&gt;
+{
+    let n: u16 = s.trim().parse()?;
+    Ok(n)
+}
+
+fn main() {
+    println!("{:?}", port("8080"));
+    println!("{:?}", port("99999"));
+}</code></pre>
+<p class="code-label">Output</p>
+<pre class="code"><code>Ok(8080)
+Err(ParseIntError { kind: PosOverflow })</code></pre>
+<p>99999 doesn't fit in a <code>u16</code>, and parsing reports it rather than wrapping silently. (<code>{:?}</code> is debug formatting; lesson 5 covers where it comes from.)</p>
+
+<h2>Panics: the other kind of error</h2>
+<p>Rust splits errors into recoverable (<code>Result</code>) and unrecoverable (<code>panic!</code>)<sup><a href="#s3">3</a></sup>. <code>.unwrap()</code> turns <code>None</code> or <code>Err</code> into a panic. It's fine in tests and quick tools, but it's a crash path in product code. The Aya book lists "no panic" among the limits of eBPF code<sup><a href="#s6">6</a></sup>, so in-kernel code handles every <code>None</code> and <code>Err</code> explicitly.</p>
+<p class="formula">Might be absent → <code>Option</code> · Might fail → <code>Result</code> + <code>?</code><br>Can't continue → <code>panic!</code> (rarely)</p>
+
+<h2>Practice</h2>
+<p>A new option this time: some programs compile fine and then panic.</p>
+<div class="quiz widget" data-quiz-id="0004">
+    <fieldset class="q" data-answer="1">
+        <legend>1.</legend>
+<pre class="code" id="e1" data-expect="E0004"><code>enum Verdict { Allow, Deny, Log }
+
+fn code(v: Verdict) -&gt; u8 {
+    match v {
+        Verdict::Allow =&gt; 0,
+        Verdict::Deny =&gt; 1,
+    }
+}
+
+fn main() {
+    let n = code(Verdict::Log);
+    println!("{n}");
+}</code></pre>
+        <div class="options"><button>Panics at runtime</button><button>Rejected by compiler</button><button>Compiles and runs</button></div>
+        <p class="why" hidden>E0004: non-exhaustive patterns, <code>Verdict::Log</code> not covered. <a class="play" data-play-src="e1">Run it ↗</a></p>
+    </fieldset>
+
+    <fieldset class="q" data-answer="0">
+        <legend>2.</legend>
+<pre class="code" id="e2" data-expect="E0369"><code>fn main() {
+    let x: Option&lt;u32&gt; = Some(3);
+    let y = x + 1;
+    println!("{y}");
+}</code></pre>
+        <div class="options"><button>Rejected by compiler</button><button>Compiles and runs</button><button>Panics at runtime</button></div>
+        <p class="why" hidden>E0369: an <code>Option&lt;u32&gt;</code> isn't a <code>u32</code>, so you can't add to it. Unpack it first with <code>match</code>, <code>if let</code>, or a method like <code>x.map(|n| n + 1)</code>. <a class="play" data-play-src="e2">Run it ↗</a></p>
+    </fieldset>
+
+    <fieldset class="q" data-answer="2">
+        <legend>3.</legend>
+<pre class="code" id="e3" data-expect="panic"><code>fn main() {
+    let v = vec![1, 2, 3];
+    let i = 10;
+    println!("{}", v[i]);
+}</code></pre>
+        <div class="options"><button>Rejected by compiler</button><button>Compiles and runs</button><button>Panics at runtime</button></div>
+        <p class="why" hidden>It compiles; indexing is bounds-checked at runtime and panics ("index out of bounds"). It never reads past the buffer. <a class="play" data-play-src="e3">Run it ↗</a></p>
+    </fieldset>
+
+    <fieldset class="q" data-answer="1">
+        <legend>4.</legend>
+<pre class="code" id="e4" data-expect="ok"><code>fn main() {
+    let v = vec![1, 2, 3];
+    match v.get(10) {
+        Some(x) =&gt; println!("{x}"),
+        None =&gt; println!("none"),
+    }
+}</code></pre>
+        <div class="options"><button>Panics at runtime</button><button>Compiles and runs</button><button>Rejected by compiler</button></div>
+        <p class="why" hidden><code>get</code> returns <code>Option</code>, and both cases are handled. Prints <code>none</code>. <a class="play" data-play-src="e4">Run it ↗</a></p>
+    </fieldset>
+
+    <fieldset class="q" data-answer="0">
+        <legend>5.</legend>
+<pre class="code" id="e5" data-expect="E0277"><code>fn main() {
+    let n: u16 = "80".parse()?;
+    println!("{n}");
+}</code></pre>
+        <div class="options"><button>Rejected by compiler</button><button>Panics at runtime</button><button>Compiles and runs</button></div>
+        <p class="why" hidden>E0277: <code>?</code> returns the error from the current function, but this <code>main</code> returns <code>()</code>, so there's nowhere to send it. Use <code>fn main() -&gt; Result&lt;(), Box&lt;dyn std::error::Error&gt;&gt;</code>, or handle the error with <code>match</code>. <a class="play" data-play-src="e5">Run it ↗</a></p>
+    </fieldset>
+
+    <fieldset class="q" data-answer="2">
+        <legend>6.</legend>
+<pre class="code" id="e6" data-expect="panic"><code>fn main() {
+    let s = "99999";
+    let n: u16 = s.parse().unwrap();
+    println!("{n}");
+}</code></pre>
+        <div class="options"><button>Compiles and runs</button><button>Rejected by compiler</button><button>Panics at runtime</button></div>
+        <p class="why" hidden>It compiles, and <code>parse</code> returns <code>Err</code> (too big for <code>u16</code>). <code>unwrap</code> turns that into a panic. That's why <code>unwrap</code> on input you don't control is a bug. <a class="play" data-play-src="e6">Run it ↗</a></p>
+    </fieldset>
+    <p class="score" aria-live="polite"></p>
+</div>
+
+<div class="next">
+    <p><strong>Your win:</strong> you can model "one of several things" as an enum, handle absence with <code>Option</code> and failure with <code>Result</code> and <code>?</code>, and tell a compile error from a panic.</p>
+    <p><strong>Keep:</strong> <a href="../reference/cpp-to-rust.html">C++ → Rust cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../index.html">Curriculum</a></p>
+    <p><strong>Read next (primary source):</strong> the Book, <a href="https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html">"Recoverable Errors with Result"</a> (about 15 min), especially the section on <code>?</code>.</p>
+    <p><strong>Questions?</strong> Ask your teacher (Claude): "how do I define my own error type?", "what are <code>anyhow</code> and <code>thiserror</code>?". Next: <a href="0005-traits-and-generics.html">traits and generics</a>.</p>
+</div>
+
+<hr>
+<h2>Sources</h2>
+<ol class="sources">
+    <li id="s1">The Rust Programming Language, <a href="https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html">ch. 6.1 "Defining an Enum"</a>. Enums with data, no null, <code>Option&lt;T&gt;</code>.</li>
+    <li id="s2">The Rust Programming Language, <a href="https://doc.rust-lang.org/book/ch06-02-match.html">ch. 6.2 "The match Control Flow Construct"</a>. Matches are exhaustive.</li>
+    <li id="s3">The Rust Programming Language, <a href="https://doc.rust-lang.org/book/ch09-00-error-handling.html">ch. 9 "Error Handling"</a>. No exceptions; recoverable vs unrecoverable.</li>
+    <li id="s4">The Rust Programming Language, <a href="https://doc.rust-lang.org/book/ch08-01-vectors.html">ch. 8.1 "Vectors"</a>. <code>[]</code> panics out of bounds; <code>get</code> returns <code>None</code>.</li>
+    <li id="s5">The Rust Programming Language, <a href="https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html">ch. 9.2 "Recoverable Errors with Result"</a>. What <code>?</code> does, and conversion via <code>From</code>.</li>
+    <li id="s6">Aya, <a href="https://aya-rs.dev/book/">"Building eBPF Programs with Aya"</a>. Limits of eBPF code: small stack, no heap, no panic.</li>
+</ol>
+
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/playground.js"></script>
+</body>
+</html>

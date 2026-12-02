@@ -29,10 +29,53 @@
 </tbody>
 </table></div>
 
+<h2>References and lifetimes</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>C++</th><th>Rust</th></tr></thead>
+<tbody>
+<tr><td><code>const T&amp;</code></td><td><code>&amp;T</code>, shared borrow; written <code>&amp;x</code> at the call site</td></tr>
+<tr><td><code>T&amp;</code></td><td><code>&amp;mut T</code>, exclusive borrow; <code>&amp;mut x</code> at the call site</td></tr>
+<tr><td>Any mix of aliases and writes</td><td>One <code>&amp;mut</code> <em>or</em> any number of <code>&amp;</code>, never both (E0499, E0502)</td></tr>
+<tr><td>Iterator invalidation</td><td>Compile error: mutating while borrowed (E0502)</td></tr>
+<tr><td>Dangling reference / <code>string_view</code></td><td>Compile error: value doesn't live long enough (E0597, E0515)</td></tr>
+<tr><td><code>std::string_view</code></td><td><code>&amp;str</code>; <code>std::span&lt;const u8&gt;</code> → <code>&amp;[u8]</code></td></tr>
+<tr><td>(no equivalent)</td><td><code>fn f&lt;'a&gt;(x: &amp;'a str, y: &amp;'a str) -&gt; &amp;'a str</code>: result borrows from both inputs</td></tr>
+</tbody>
+</table></div>
+<p>Elision: one reference input, or a <code>&amp;self</code> method → no annotation needed. A borrow ends at its last use, not at the closing brace.</p>
+
+<h2>Errors and absence</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>C++</th><th>Rust</th></tr></thead>
+<tbody>
+<tr><td><code>std::variant</code> / tagged union</td><td><code>enum</code> with data + <code>match</code>; non-exhaustive match is E0004</td></tr>
+<tr><td><code>nullptr</code>, <code>std::optional</code></td><td><code>Option&lt;T&gt;</code>: <code>Some(x)</code> / <code>None</code></td></tr>
+<tr><td>Exceptions, error codes</td><td><code>Result&lt;T, E&gt;</code>: <code>Ok(x)</code> / <code>Err(e)</code></td></tr>
+<tr><td><code>if (err) return err;</code></td><td><code>let x = op()?;</code> (converts via <code>From</code>)</td></tr>
+<tr><td><code>v[i]</code> out of bounds: UB</td><td><code>v[i]</code> panics; <code>v.get(i)</code> → <code>Option</code></td></tr>
+<tr><td><code>abort()</code> / <code>assert</code></td><td><code>panic!</code>, <code>.unwrap()</code>, <code>.expect("why")</code></td></tr>
+</tbody>
+</table></div>
+
+<h2>Traits and generics</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>C++</th><th>Rust</th></tr></thead>
+<tbody>
+<tr><td>Abstract base class / interface</td><td><code>trait Rule { fn hit(&amp;self) -&gt; bool; }</code></td></tr>
+<tr><td>Inheriting and overriding</td><td><code>impl Rule for DenyAll { … }</code>, separate from the struct</td></tr>
+<tr><td>Template, checked at instantiation</td><td><code>fn f&lt;T: Rule&gt;(…)</code>, checked once against its bounds (like a mandatory concept)</td></tr>
+<tr><td><code>requires</code> clause</td><td><code>where T: PartialOrd,</code></td></tr>
+<tr><td>Virtual call through <code>Base*</code></td><td><code>&amp;dyn Rule</code> / <code>Box&lt;dyn Rule&gt;</code>: fat pointer (data + vtable), no vptr in the object</td></tr>
+<tr><td><code>operator&lt;</code>, <code>operator==</code></td><td>Implement <code>PartialOrd</code>, <code>PartialEq</code> (or derive them)</td></tr>
+<tr><td>Compiler-generated members</td><td><code>#[derive(Debug, Clone, PartialEq)]</code></td></tr>
+</tbody>
+</table></div>
+<p>Orphan rule: <code>impl Trait for Type</code> only if the trait or the type is yours (E0117). Wrap foreign types in a struct you own.</p>
+
 <h2>Always <code>Copy</code></h2>
 <p>Integers (<code>u8</code>…<code>u128</code>, <code>i8</code>…<code>i128</code>, <code>usize</code>, <code>isize</code>), <code>f32</code>, <code>f64</code>, <code>bool</code>, <code>char</code>, and tuples or arrays made only of <code>Copy</code> types. <code>String</code>, <code>Vec</code>, <code>Box</code> and anything owning a resource always move.</p>
 
-<p class="aside">Sources: <a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html">the Book, ch. 4.1</a>; <a href="https://doc.rust-lang.org/std/marker/trait.Copy.html"><code>std::marker::Copy</code></a>. From <a href="../lessons/0001-moves-are-destructive.html">lesson 1</a>.</p>
+<p class="aside">Sources: <a href="https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html">the Book, ch. 4.1</a>; <a href="https://doc.rust-lang.org/std/marker/trait.Copy.html"><code>std::marker::Copy</code></a>. Lessons <a href="../lessons/0001-moves-are-destructive.html">1</a>, <a href="../lessons/0002-borrowing.html">2</a>, <a href="../lessons/0003-lifetimes.html">3</a>, <a href="../lessons/0004-enums-option-result.html">4</a>, <a href="../lessons/0005-traits-and-generics.html">5</a>.</p>
 </main>
 </body>
 </html>
