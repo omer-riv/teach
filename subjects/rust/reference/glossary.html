@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glossary</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body data-subject="rust">
+<main>
+<p class="eyebrow"><a href="../index.html">Rust</a> · Reference</p>
+<h1>Glossary</h1>
+<p class="lede">The terms this course uses, and exactly what they mean here. Grows with each lesson.</p>
+
+<dl class="terms">
+<dt>Owner</dt>
+<dd>The one variable (or struct field, or collection) responsible for a value. Each value has exactly one owner at a time. <a href="../lessons/0001-moves-are-destructive.html">L1</a></dd>
+
+<dt>Move</dt>
+<dd>Transferring ownership by assignment, passing by value, or returning. The bits are copied and the source becomes unusable until reassigned. <em>Avoid:</em> "shallow copy". <a href="../lessons/0001-moves-are-destructive.html">L1</a></dd>
+
+<dt>Drop</dt>
+<dd>Destroying a value when its owner goes out of scope, running its <code>Drop</code> implementation if any. Rust's RAII. <em>Avoid:</em> "free", "delete". <a href="../lessons/0001-moves-are-destructive.html">L1</a></dd>
+
+<dt><code>Copy</code></dt>
+<dd>An opt-in trait for types that are duplicated by copying bits, so assignment leaves the source usable. Never on a type that implements <code>Drop</code>. <a href="../lessons/0001-moves-are-destructive.html">L1</a></dd>
+
+<dt>Clone</dt>
+<dd>An explicit, possibly expensive duplicate via <code>.clone()</code>, such as a deep copy of a heap buffer. The counterpart of a C++ copy constructor. <a href="../lessons/0001-moves-are-destructive.html">L1</a></dd>
+
+<dt>E0382</dt>
+<dd>The compiler error for using a value after it has been moved ("use of moved value" / "borrow of moved value"). <a href="../lessons/0001-moves-are-destructive.html">L1</a></dd>
+</dl>
+</main>
+</body>
+</html>

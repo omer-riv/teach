@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust</title>
+<link rel="stylesheet" href="assets/course.css">
+</head>
+<body data-subject="rust">
+<main>
+
+<p class="eyebrow"><a href="../">All subjects</a></p>
+<h1>Rust</h1>
+<p class="lede">Rust for a C and C++ programmer, aimed at writing eBPF and exploit-patching code for a security product.</p>
+<p class="progress-summary">Lessons tick off here when you finish their quiz on this device.</p>
+
+<h2>Part A · Rust for a C++ programmer</h2>
+<ol class="curriculum">
+    <li class="available" data-quiz-ids="0001"><span class="mark"></span><span class="body">
+        <a href="lessons/0001-moves-are-destructive.html">Moves are destructive</a>
+        <span class="desc">Move by default, no moved-from state, Copy and clone.</span></span></li>
+    <li><span class="mark"></span><span class="body"><span class="title">Borrowing</span>
+        <span class="desc"><code>&amp;T</code> and <code>&amp;mut T</code>: many readers or one writer, never both.</span></span></li>
+    <li><span class="mark"></span><span class="body"><span class="title">Lifetimes</span>
+        <span class="desc">Why a dangling reference doesn't compile.</span></span></li>
+    <li><span class="mark"></span><span class="body"><span class="title">Enums, Option and Result</span>
+        <span class="desc">No null, no exceptions: <code>match</code> and <code>?</code>.</span></span></li>
+    <li><span class="mark"></span><span class="body"><span class="title">Traits and generics</span>
+        <span class="desc">Instead of templates and virtual functions.</span></span></li>
+    <li><span class="mark"></span><span class="body"><span class="title">Bytes and slices</span>
+        <span class="desc">Parsing untrusted input without out-of-bounds reads.</span></span></li>
+    <li><span class="mark"></span><span class="body"><span class="title">unsafe and FFI</span>
+        <span class="desc">Raw pointers, the C boundary, and the safety contract.</span></span></li>
+    <li><span class="mark"></span><span class="body"><span class="title">Cargo, crates and modules</span>
+        <span class="desc">How a Rust project is laid out and built.</span></span></li>
+</ol>
+
+<h2>Part B · eBPF with Aya</h2>
+<ol class="curriculum">
+    <li><span class="mark"></span><span class="body"><span class="title">An Aya project</span>
+        <span class="desc">Kernel crate, user-space crate, shared types.</span></span></li>
+    <li><span class="mark"></span><span class="body"><span class="title">Load and attach a program</span><span class="tag">laptop</span>
+        <span class="desc">From the Aya template to a running probe.</span></span></li>
+    <li><span class="mark"></span><span class="body"><span class="title">Maps and ring buffers</span><span class="tag">laptop</span>
+        <span class="desc">Getting events from the kernel to user space.</span></span></li>
+    <li><span class="mark"></span><span class="body"><span class="title">Writing for the verifier</span>
+        <span class="desc">no_std, no heap, a tiny stack, no panics.</span></span></li>
+    <li><span class="mark"></span><span class="body"><span class="title">LSM programs</span><span class="tag">laptop</span>
+        <span class="desc">Denying an operation from eBPF.</span></span></li>
+</ol>
+
+<h2>Part C · Exploit patching</h2>
+<ol class="curriculum">
+    <li><span class="mark"></span><span class="body"><span class="title">What safe Rust prevents</span>
+        <span class="desc">The bug classes it removes, and the ones it doesn't.</span></span></li>
+    <li><span class="mark"></span><span class="body"><span class="title">A virtual patch</span><span class="tag">laptop</span>
+        <span class="desc">Detect or block a known exploit path with eBPF.</span></span></li>
+</ol>
+
+<h2>Reference</h2>
+<ul>
+    <li><a href="reference/cpp-to-rust.html">C++ → Rust cheat sheet</a></li>
+    <li><a href="reference/glossary.html">Glossary</a></li>
+</ul>
+
+<p class="aside">The order adapts as you go. Ask your teacher (Claude) to reorder, skip or go deeper on anything.</p>
+
+</main>
+<script src="assets/progress.js"></script>
+</body>
+</html>
