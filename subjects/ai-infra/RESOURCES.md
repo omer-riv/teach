@@ -9,6 +9,12 @@
   Short, authoritative pages with interactive exercises. Use for: learning rate, convergence, batch size.
 - [Course: Andrej Karpathy, _Neural Networks: Zero to Hero_](https://karpathy.ai/zero-to-hero.html)
   Code-along videos from backprop (micrograd) to reproducing GPT-2. Needs a laptop. Use for: hands-on Part D, deep understanding of backprop.
+- [Video: 3Blue1Brown, "What is backpropagation really doing?" (Deep Learning series)](https://www.3blue1brown.com/lessons/backpropagation)
+  Backpropagation without the calculus, plus mini-batches. Use for: A2.
+- [Notes: Stanford CS231n, "Backpropagation, Intuitions"](https://cs231n.github.io/optimization-2/)
+  Backprop on small circuits with real numbers. Use for: worked backprop examples, why forward values are cached.
+- [Tutorial: PyTorch, "Optimizing Model Parameters"](https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html)
+  The standard training loop in code. Use for: A2, hands-on Part D.
 
 ### Ways to train
 - [Paper: "Training Compute-Optimal Large Language Models" (Hoffmann et al., 2022, "Chinchilla")](https://arxiv.org/abs/2203.15556)
