@@ -10,7 +10,7 @@
 ## Curriculum (mirrors index.html; update both together)
 Part A: How a model learns
 - A1 Function with knobs: loss, gradient descent, learning rate  ← lesson 0003
-- A2 The training loop: forward, loss, backward (backprop), step; batches, epochs
+- A2 The training loop: forward, loss, backward (backprop), step; batches, epochs  ← lesson 0004
 - A3 How an LLM learns language: next-token prediction, tokens, training data
 Part B: The ways to train
 - B1 The life of a model: pretraining → post-training → fine-tuning; costs
@@ -37,3 +37,4 @@ Interleave earlier material into warm-ups and the mixed drill.
 - 2026-11-24: Asked why a GPU has its own memory (expected one shared memory). Explained host/device, HBM, PCIe. See LR 0002.
 - 2026-11-24: Lesson 1 finished: quiz 6/6, drill easy and fast (LR 0003). Published lesson 0002 (KV cache). Outcome not yet reported.
 - 2026-11-25: Mission shifted to training (LR 0004). Added curriculum home page (index.html) and lesson 0003. Ask how lessons 2 and 3 went.
+- 2026-12-21: Said they finished the AI lesson (taken as lesson 3) and asked for another; no scores given. Published lesson 0004 (training loop) and a cheat sheet. The warm-up retests host/device (LR 0002). Ask how lessons 2, 3 and 4 went. Next: A3.

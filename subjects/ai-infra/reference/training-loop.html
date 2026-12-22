@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Training loop cheat sheet</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body data-subject="ai-infra">
+<main>
+<p class="eyebrow"><a href="../index.html">Training AI Models</a> · Reference</p>
+<h1>The training loop</h1>
+<p class="lede">What happens each time round, and how many times it goes round. From <a href="../lessons/0003-a-function-with-knobs.html">lesson 3</a> and <a href="../lessons/0004-the-training-loop.html">lesson 4</a>.</p>
+
+<h2>One round</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Stage</th><th>What it does, in PyTorch</th></tr></thead>
+<tbody>
+<tr><td>Forward</td><td>Predict from the batch<br><code>pred = model(X)</code></td></tr>
+<tr><td>Loss</td><td>Score how wrong it is<br><code>loss = loss_fn(pred, y)</code></td></tr>
+<tr><td>Backward</td><td>Get every knob's gradient<br><code>loss.backward()</code></td></tr>
+<tr><td>Step</td><td>Move every knob<br><code>optimizer.step()</code></td></tr>
+<tr><td>Clear</td><td>Reset the gradients<br><code>optimizer.zero_grad()</code></td></tr>
+</tbody></table></div>
+
+<h2>Formulas</h2>
+<p class="formula">w ← w − learning rate × gradient<br><br>
+for out = knob × input:<br>
+gradient of knob = gradient of out × input<br><br>
+steps per epoch = examples ÷ batch size<br>
+total steps = steps per epoch × epochs</p>
+
+<h2>Settings</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Setting</th><th>Too small</th><th>Too big</th></tr></thead>
+<tbody>
+<tr><td>Learning rate</td><td>Slow progress</td><td>Overshoots, loss explodes</td></tr>
+<tr><td>Batch size</td><td>Noisy steps</td><td>Few steps per epoch</td></tr>
+</tbody></table></div>
+
+<p class="aside">Sources: <a href="https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html">PyTorch tutorial</a>, <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/hyperparameters">Google ML Crash Course</a>, <a href="https://cs231n.github.io/optimization-2/">CS231n</a>.</p>
+</main>
+</body>
+</html>

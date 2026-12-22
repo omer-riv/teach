@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4 · The training loop</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body data-subject="ai-infra">
+<main>
+
+<p class="eyebrow"><a href="../index.html">Training AI Models</a> · Lesson 4 · Part A · ~10 min</p>
+<h1>The training loop</h1>
+<p class="lede">Four stages, repeated: forward, loss, backward, step. Walk through them by hand, then read them as real PyTorch.</p>
+
+<p class="mission"><strong>Why this matters.</strong> When you train your own model in Part D, this loop is the program you'll run. Batch size and epochs are two of the first settings you'll have to choose.</p>
+
+<h2>Warm-up: from last time</h2>
+<div class="quiz widget" data-quiz-id="0004-warmup">
+    <fieldset class="q" data-answer="1">
+        <legend><code>w = 3</code>, gradient = −10, learning rate = 0.1. After one step, <code>w</code> is…</legend>
+        <div class="options"><button>2</button><button>4</button><button>7</button><button>1</button></div>
+        <p class="why" hidden>3 − 0.1 × (−10) = 4. A negative gradient means "turning <code>w</code> up helps", so it goes up.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="3">
+        <legend>Why are weights copied into the GPU's own memory and kept there?</legend>
+        <div class="options">
+            <button>CPU memory cannot store weights</button>
+            <button>It makes the weights smaller</button>
+            <button>The CPU needs them deleted</button>
+            <button>Every token rereads all weights</button>
+        </div>
+        <p class="why" hidden>Producing each token uses all the weights again. Pulling them over the slow PCIe link every time would be the bottleneck.</p>
+    </fieldset>
+    <p class="score" aria-live="polite"></p>
+</div>
+
+<h2>The problem: knobs behind knobs</h2>
+<p>Lesson 3's model had one knob. Real models are built in <strong>layers</strong>: each one's output feeds the next. Here is the smallest version, with two knobs in a chain:</p>
+<p class="formula">minutes = a × km<br>fare = b × minutes</p>
+<p>The prediction is too low. How much of that is <code>a</code>'s fault, and how much is <code>b</code>'s? You could nudge each knob and rerun the model to see. With 70 billion knobs, that's 70 billion runs for a single step.</p>
+
+<h2>Backpropagation: work backwards, reuse everything</h2>
+<p><strong>Backpropagation</strong> gets every gradient in one <strong>backward pass</strong>. It starts at the loss and moves towards the input, multiplying by one local effect at each stage<sup><a href="#s1">1</a></sup>. The rule for a multiplication is short: a knob's gradient is <em>the gradient of its output × the other number it was multiplied by</em>.</p>
+<p>You already know this trick. The gradient at <code>fare</code> is computed once, then reused for <code>b</code> and for everything before it. It's dynamic programming over the model's call graph.</p>
+
+<div class="loop-lab widget" data-lab-mode="backprop"></div>
+
+<p>On the first round, knob <code>b</code> got −24 and knob <code>a</code> only −4. A small nudge to <code>b</code> changes the loss six times as much, so <code>b</code> moved further.</p>
+<p class="aside">Notice that the backward pass needed <code>minutes</code>, a value from the forward pass. Training therefore keeps the forward pass's intermediate values around<sup><a href="#s1">1</a></sup>. That's one reason it needs much more memory than serving, which gets its own lesson later.</p>
+
+<h2>The same loop in PyTorch</h2>
+<p>This is the core of PyTorch's own beginner tutorial<sup><a href="#s2">2</a></sup>. You can now read every line:</p>
+<pre class="code"><code>for X, y in dataloader:
+    pred = model(X)          # forward
+    loss = loss_fn(pred, y)  # loss
+    loss.backward()          # backward
+    optimizer.step()         # step
+    optimizer.zero_grad()    # clear</code></pre>
+<p>The last line is housekeeping. PyTorch <em>adds</em> new gradients to the old ones by default, so you reset them each time round to avoid double-counting<sup><a href="#s2">2</a></sup>.</p>
+
+<h2>Batches: don't read everything before each step</h2>
+<p>With a million examples, using all of them for one step is slow. Instead, shuffle the data and split it into small random groups. Each group is a <strong>batch</strong>, and each batch gives one step. Its gradient is only an estimate of the true one, but it is far cheaper, so you take many more steps for the same work<sup><a href="#s3">3</a></sup>.</p>
+<ul>
+<li><strong>Batch size:</strong> how many examples go into each step. You choose it, so it's a hyperparameter.</li>
+<li><strong>Epoch:</strong> one full pass through the training data<sup><a href="#s4">4</a></sup>.</li>
+</ul>
+<p class="formula">steps per epoch = examples ÷ batch size</p>
+
+<div class="loop-lab widget" data-lab-mode="batches"></div>
+
+<p>Every run reads the same rides, so the difference comes from the batch size:</p>
+<ul>
+<li><strong>40, everything at once:</strong> smooth, but only one step per epoch. After four epochs <code>w</code> is still well short of 2.</li>
+<li><strong>1:</strong> 40 steps per epoch, so <code>w</code> gets near 2 quickly. The loss jumps around because each step trusts a single ride.</li>
+<li><strong>8:</strong> the compromise. Calmer than 1, faster than 40.</li>
+</ul>
+<p class="aside">So a jagged loss curve is normal. In a real run, watch the trend rather than any single step.</p>
+
+<h2>Practice</h2>
+<div class="quiz widget" data-quiz-id="0004">
+    <fieldset class="q" data-answer="2">
+        <legend>1. What is the correct order within one round of the loop?</legend>
+        <div class="options">
+            <button>Loss, forward, step, backward</button>
+            <button>Forward, backward, loss, step</button>
+            <button>Forward, loss, backward, step</button>
+            <button>Backward, loss, forward, step</button>
+        </div>
+        <p class="why" hidden>Predict, score the prediction, work out each knob's share, then move the knobs.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="0">
+        <legend>2. What does the backward pass produce?</legend>
+        <div class="options">
+            <button>A gradient for every parameter</button>
+            <button>A prediction for every example</button>
+            <button>A new value per parameter</button>
+            <button>A smaller batch of examples</button>
+        </div>
+        <p class="why" hidden>It only produces gradients. The knobs don't change until the step.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="3">
+        <legend>3. <code>fare = b × minutes</code>. The gradient at <code>fare</code> is 3 and <code>minutes</code> is 4. The gradient for <code>b</code> is…</legend>
+        <div class="options"><button>7</button><button>3</button><button>4</button><button>12</button></div>
+        <p class="why" hidden>The output's gradient × the other number: 3 × 4 = 12.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="1">
+        <legend>4. 10,000 examples, batch size 50, 3 epochs. How many steps in total?</legend>
+        <div class="options"><button>200</button><button>600</button><button>150</button><button>30,000</button></div>
+        <p class="why" hidden>10,000 ÷ 50 = 200 steps per epoch, × 3 epochs = 600.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="2">
+        <legend>5. You cut the batch size from 64 to 4. The loss curve will most likely look…</legend>
+        <div class="options"><button>Smoother</button><button>Flatter</button><button>Noisier</button><button>Identical</button></div>
+        <p class="why" hidden>Each step now averages only 4 examples, so its loss and gradient vary more from batch to batch.</p>
+    </fieldset>
+    <fieldset class="q" data-answer="0">
+        <legend>6. You delete <code>optimizer.zero_grad()</code>. What goes wrong?</legend>
+        <div class="options">
+            <button>Old gradients keep adding up</button>
+            <button>The model stops making predictions</button>
+            <button>The learning rate becomes zero</button>
+            <button>The batches are never shuffled</button>
+        </div>
+        <p class="why" hidden>Each step would use the sum of every gradient so far, not just this batch's.</p>
+    </fieldset>
+    <p class="score" aria-live="polite"></p>
+</div>
+
+<div class="next">
+    <p><strong>Your win:</strong> you ran backpropagation with real numbers, and you can read a PyTorch training loop line by line.</p>
+    <p><strong>Keep handy:</strong> <a href="../reference/training-loop.html">Training loop cheat sheet</a> · <a href="../reference/glossary.html">Glossary</a> · <a href="../index.html">Curriculum</a></p>
+    <p><strong>Watch next (primary source):</strong> 3Blue1Brown, <a href="https://www.3blue1brown.com/lessons/backpropagation">"What is backpropagation really doing?"</a> The same idea in a network with many knobs per layer, plus mini-batches.</p>
+    <p><strong>Next lesson:</strong> how an LLM learns language. The same loop, where the prediction is the next token.</p>
+    <p><strong>Questions?</strong> Ask your teacher (Claude): "how do I pick a batch size?", "what if a knob feeds two places?". Tell me how the quiz and labs went, for lesson 3 too.</p>
+</div>
+
+<hr>
+<h2>Sources</h2>
+<ol class="sources">
+    <li id="s1">Stanford CS231n, <a href="https://cs231n.github.io/optimization-2/">"Backpropagation, Intuitions"</a>. The backward pass, the multiply rule, caching forward values.</li>
+    <li id="s2">PyTorch, <a href="https://docs.pytorch.org/tutorials/beginner/basics/optimization_tutorial.html">"Optimizing Model Parameters"</a>. The training loop and <code>zero_grad()</code>.</li>
+    <li id="s3">3Blue1Brown, <a href="https://www.3blue1brown.com/lessons/backpropagation">"What is backpropagation really doing?"</a>, Deep Learning series. Mini-batches.</li>
+    <li id="s4">Google, Machine Learning Crash Course: <a href="https://developers.google.com/machine-learning/crash-course/linear-regression/hyperparameters">"Hyperparameters"</a>. Batch size, epochs, noise.</li>
+</ol>
+
+</main>
+<script src="../assets/quiz.js"></script>
+<script src="../assets/training-loop-lab.js"></script>
+</body>
+</html>

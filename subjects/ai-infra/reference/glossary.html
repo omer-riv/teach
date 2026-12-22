@@ -32,7 +32,22 @@
 <dd>A setting you choose before training rather than one the model learns, e.g. the learning rate. <a href="../lessons/0003-a-function-with-knobs.html">L3</a></dd>
 
 <dt>Backpropagation</dt>
-<dd>The algorithm that computes the gradient for every parameter in one backward pass through the model. Lesson 4.</dd>
+<dd>The algorithm that computes the gradient for every parameter in one backward pass: start at the loss, move towards the input, and reuse each result for everything before it. <a href="../lessons/0004-the-training-loop.html">L4</a></dd>
+
+<dt>Forward pass / backward pass</dt>
+<dd>Forward: run the model on inputs to get predictions. Backward: run backpropagation to get gradients. The backward pass doesn't change any parameters; the step does. <a href="../lessons/0004-the-training-loop.html">L4</a></dd>
+
+<dt>Step</dt>
+<dd>One update of all the parameters, using one batch's gradients. <a href="../lessons/0004-the-training-loop.html">L4</a></dd>
+
+<dt>Batch, batch size</dt>
+<dd>A batch is the random group of examples used for one step; batch size is how many are in it. Small: noisy. Large: fewer steps per epoch. <a href="../lessons/0004-the-training-loop.html">L4</a></dd>
+
+<dt>Epoch</dt>
+<dd>One full pass through the training data. Steps per epoch = examples ÷ batch size. <a href="../lessons/0004-the-training-loop.html">L4</a></dd>
+
+<dt>Layer</dt>
+<dd>One stage of a model. Each layer's output is the next one's input. <a href="../lessons/0004-the-training-loop.html">L4</a></dd>
 
 <dt>Converge / diverge</dt>
 <dd>A run converges when the loss settles near its minimum; it diverges when the loss grows without bound. <a href="../lessons/0003-a-function-with-knobs.html">L3</a></dd>
